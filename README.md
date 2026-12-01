@@ -1,29 +1,85 @@
-# LaPapeterie - FlenixRoads
+<div align="center">
 
-Portage 1.20.1 de FlenixRoads 0.10.0 : routes a hauteur variable avec pentes lissees, peintures au sol, trottoirs et bordures.
+# 🛣️ La Papeterie — FlenixRoads
 
-| | |
+**Tracez vos routes Minecraft avec différentes hauteurs, des pentes lissées, des trottoirs et des marquages au sol.**
+
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
+![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Java](https://img.shields.io/badge/Java-17-007396)
+![Version](https://img.shields.io/badge/version-1.0.1-6C5CE7)
+
+Portage 1.20.1 de FlenixRoads 0.10.0.
+
+![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
+
+</div>
+
+---
+
+## Sommaire
+
+- [Fonctionnalités](#-fonctionnalités)
+- [Installation](#-installation)
+- [Construire une route](#-construire-une-route)
+- [Outils](#-outils)
+- [Commandes et configuration](#-commandes-et-configuration)
+- [Compiler depuis les sources](#-compiler-depuis-les-sources)
+- [Crédits](#-crédits)
+
+## ✨ Fonctionnalités
+
+- Blocs de route à **hauteur réglable**, du niveau 1/16 au bloc plein.
+- Pentes lissées entre les blocs de route voisins compatibles.
+- Plusieurs revêtements et surfaces : asphalte, pierre, herbe, terre, gravier et sable.
+- Trottoirs, bordures et raccords visuels.
+- Peintures et marquages au sol qui se posent sur les routes et en suivent la surface.
+- Variantes créatives disponibles dans les onglets du mod.
+
+## 📦 Installation
+
+1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
+2. Téléchargez [`flenixroads-1.0.1.jar`](../../releases/latest) depuis les [Releases](../../releases).
+3. Placez le JAR dans `mods/`.
+4. Pour une partie multijoueur, installez le mod sur le serveur et les clients avec des versions compatibles.
+
+Aucune dépendance à un autre mod n’est déclarée. **Java 17** est requis pour compiler le projet.
+
+## 🎮 Construire une route
+
+- Choisissez une variante de route dans l’onglet créatif et placez-la pour créer le tracé.
+- Les hauteurs disponibles permettent de réaliser des chaussées plus basses ou plus élevées qu’un bloc standard.
+- Les blocs voisins compatibles forment des transitions et pentes visuelles.
+- Posez les marquages sur la surface d’une route; ils sont supprimés avec leur support.
+- Placez des trottoirs et bordures pour terminer les accotements.
+
+## 🧰 Outils
+
+| Outil | Utilisation constatée |
 |---|---|
-| Minecraft | 1.20.1 |
-| Loader | Forge 47.x |
-| Version | 1.0.1 |
-| Auteurs | Flenix (original), port 1.20.1 par Bready |
+| Coupe-tarmac | Clic gauche sur une route de tarmac pour la réduire d’un niveau et obtenir un fragment. |
+| Clé à choc | Clic droit sur une route de tarmac pour ajouter un niveau; un fragment est consommé hors mode créatif. |
 
-## Installation
+Certains outils enregistrés dans le mod peuvent ne pas avoir d’interaction complète dans cette version du port.
 
-1. Installer Minecraft Forge 1.20.1 (47.x).
-2. Télécharger `flenixroads-1.0.1.jar` depuis la page [Releases](../../releases/latest).
-3. Placer le jar dans le dossier `mods/` du client et du serveur.
+## 💬 Commandes et configuration
 
+Aucune commande dédiée ni configuration propre au mod n’est déclarée.
 
-## Compiler depuis les sources
+## 🛠️ Compiler depuis les sources
 
-```
+Prérequis : **JDK 17**.
+
+```bash
+# Windows
+./gradlew.bat build
+
+# Linux / macOS
 ./gradlew build
 ```
 
-Le jar est produit dans `build/libs/`. Java 17 requis.
+Le JAR est généré dans `build/libs/`.
 
-## Licence
+## 📄 Crédits
 
-All Rights Reserved (original: Flenix)
+Portage Minecraft 1.20.1 par **Bready**, basé sur **FlenixRoads 0.10.0** de Flenix. Le projet d’origine est indiqué comme « All Rights Reserved »; consultez ses crédits et conditions avant toute redistribution ou réutilisation.
