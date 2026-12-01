@@ -7,7 +7,7 @@ Portage 1.20.1 de FlenixRoads 0.10.0 : routes a hauteur variable avec pentes lis
 | Minecraft | 1.20.1 |
 | Loader | Forge 47.x |
 | Version | 1.0.0 |
-| Auteurs | Flenix (original), port 1.20.1 par chopa |
+| Auteurs | Flenix (original), port 1.20.1 par Bready |
 
 ## Installation
 
