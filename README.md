@@ -6,13 +6,13 @@ Portage 1.20.1 de FlenixRoads 0.10.0 : routes a hauteur variable avec pentes lis
 |---|---|
 | Minecraft | 1.20.1 |
 | Loader | Forge 47.x |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Auteurs | Flenix (original), port 1.20.1 par Bready |
 
 ## Installation
 
 1. Installer Minecraft Forge 1.20.1 (47.x).
-2. Télécharger `flenixroads-1.0.0.jar` depuis la page [Releases](../../releases/latest).
+2. Télécharger `flenixroads-1.0.1.jar` depuis la page [Releases](../../releases/latest).
 3. Placer le jar dans le dossier `mods/` du client et du serveur.
 
 
