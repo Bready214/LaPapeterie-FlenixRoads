@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "flenixroads:road_block_grass",
+    "flenixroads:road_block_dirt",
+    "flenixroads:road_block_gravel",
+    "flenixroads:road_block_sand",
+    "flenixroads:sidewalk_grass"
+  ]
+}

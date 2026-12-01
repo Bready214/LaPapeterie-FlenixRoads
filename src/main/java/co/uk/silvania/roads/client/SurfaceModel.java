@@ -1,0 +1,549 @@
+package co.uk.silvania.roads.client;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
+
+import co.uk.silvania.roads.FlenixRoads;
+import co.uk.silvania.roads.blocks.GrassKerbBlock;
+import co.uk.silvania.roads.blocks.HeightBlock;
+import co.uk.silvania.roads.blocks.PaintBlock;
+import co.uk.silvania.roads.blocks.RoadBlock;
+import co.uk.silvania.roads.blocks.SidewalkBlock;
+import co.uk.silvania.roads.items.HeightBlockItem;
+import co.uk.silvania.roads.items.PaintBlockItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.client.ChunkRenderTypeSet;
+import net.minecraftforge.client.RenderTypeHelper;
+import net.minecraftforge.client.model.IDynamicBakedModel;
+import net.minecraftforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelProperty;
+
+/**
+ * Replaces RoadBlockRenderingHandler, NonRoadBlockRenderingHandler, GrassKerbRenderingHandler,
+ * GrassRoadRenderingHandler and RoadPaintRenderingHandler.
+ *
+ * The top of the block is a quad whose four corners rise towards higher neighbours of the same family
+ * (smooth slopes), the paint block above a road is drawn on that surface, and sidewalks / grass kerbs
+ * get the 45-tile connected kerb overlay.
+ */
+public class SurfaceModel implements IDynamicBakedModel {
+
+    public static final ModelProperty<Surface> SURFACE = new ModelProperty<>();
+
+    /** Corner heights of the top (relative to the block's base), paint texture above, kerb overlay index. */
+    public record Surface(float nw, float sw, float se, float ne, @Nullable String paint, int kerb) {
+        static Surface flat(float a) {
+            return new Surface(a, a, a, a, null, 0);
+        }
+    }
+
+    private record Key(BlockState state, Surface surface) {}
+
+    private static final class Quads {
+        final List<BakedQuad> general = new ArrayList<>();
+        @SuppressWarnings("unchecked")
+        final List<BakedQuad>[] culled = new List[6];
+        final List<BakedQuad> all = new ArrayList<>();
+
+        Quads() {
+            for (int i = 0; i < 6; i++)
+                culled[i] = new ArrayList<>();
+        }
+
+        void add(@Nullable Direction cull, BakedQuad q) {
+            (cull == null ? general : culled[cull.get3DDataValue()]).add(q);
+            all.add(q);
+        }
+    }
+
+    private static final Map<Key, Quads> CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, BakedModel> ITEM_CACHE = new ConcurrentHashMap<>();
+
+    public static void clearCaches() {
+        CACHE.clear();
+        ITEM_CACHE.clear();
+    }
+
+    private final HeightBlock block;
+
+    public SurfaceModel(HeightBlock block) {
+        this.block = block;
+    }
+
+    //------------------------------------------------------------------------------
+    //   World data: slopes, paint, kerb connections
+    //------------------------------------------------------------------------------
+
+    static boolean sameFamily(HeightBlock self, BlockState other) {
+        return other.getBlock() instanceof HeightBlock hb && hb.family == self.family;
+    }
+
+    /** Surface height of the neighbour column at (dx, dz), relative to this block's base; NaN if none. */
+    static float neighbourHeight(HeightBlock self, BlockGetter level, BlockPos pos, int dx, int dz) {
+        BlockPos side = pos.offset(dx, 0, dz);
+        BlockState at = level.getBlockState(side);
+        BlockState up = level.getBlockState(side.above());
+        if (sameFamily(self, up) && !at.isAir())
+            return 1f + HeightBlock.height(up);
+        if (sameFamily(self, at))
+            return HeightBlock.height(at);
+        return Float.NaN;
+    }
+
+    static float corner(float a, float s1, float s2, float diag) {
+        boolean b1 = s1 > a, b2 = s2 > a, bd = diag > a;
+        if (b1 && b2)
+            return Math.max(Math.max(s1, s2), bd ? diag : a);
+        if (b1)
+            return s1;
+        if (b2)
+            return s2;
+        if (bd)
+            return diag;
+        return a;
+    }
+
+    public static Surface computeSurface(BlockGetter level, BlockPos pos, BlockState state) {
+        if (!(state.getBlock() instanceof HeightBlock self))
+            return Surface.flat(1f);
+        float a = HeightBlock.height(state);
+        float n = neighbourHeight(self, level, pos, 0, -1);
+        float ne = neighbourHeight(self, level, pos, 1, -1);
+        float e = neighbourHeight(self, level, pos, 1, 0);
+        float se = neighbourHeight(self, level, pos, 1, 1);
+        float s = neighbourHeight(self, level, pos, 0, 1);
+        float sw = neighbourHeight(self, level, pos, -1, 1);
+        float w = neighbourHeight(self, level, pos, -1, 0);
+        float nw = neighbourHeight(self, level, pos, -1, -1);
+        // NaN > a is false, so missing neighbours never raise a corner.
+        float cNE = corner(a, n, e, ne);
+        float cNW = corner(a, n, w, nw);
+        float cSE = corner(a, s, e, se);
+        float cSW = corner(a, s, w, sw);
+
+        String paint = null;
+        if (self instanceof RoadBlock) {
+            BlockState above = level.getBlockState(pos.above());
+            if (above.getBlock() instanceof PaintBlock pb)
+                paint = pb.textureName(pb.textureIndex(level, pos.above(), above));
+        }
+        int kerb = 0;
+        if (self instanceof SidewalkBlock || self instanceof GrassKerbBlock)
+            kerb = kerbIndex(self, level, pos);
+        return new Surface(cNW, cSW, cSE, cNE, paint, kerb);
+    }
+
+    static boolean kerbConnects(Block self, BlockGetter level, BlockPos p) {
+        Block ct = level.getBlockState(p).getBlock();
+        if (level.getBlockState(p.above()).getBlock() == self || level.getBlockState(p.below()).getBlock() == self)
+            return true;
+        if (self instanceof GrassKerbBlock && ct == Blocks.GRASS_BLOCK)
+            return true;
+        return ct == self;
+    }
+
+    /** NonRoadBlockCT / GrassKerb getConnectedBlockTexture (side 1). */
+    static int kerbIndex(Block self, BlockGetter level, BlockPos pos) {
+        boolean D = kerbConnects(self, level, pos.offset(-1, 0, 0));
+        boolean U = kerbConnects(self, level, pos.offset(1, 0, 0));
+        boolean L = kerbConnects(self, level, pos.offset(0, 0, -1));
+        boolean R = kerbConnects(self, level, pos.offset(0, 0, 1));
+        boolean LU = kerbConnects(self, level, pos.offset(1, 0, -1));
+        boolean RU = kerbConnects(self, level, pos.offset(1, 0, 1));
+        boolean LD = kerbConnects(self, level, pos.offset(-1, 0, -1));
+        boolean RD = kerbConnects(self, level, pos.offset(-1, 0, 1));
+
+        if (U && D && L && R && LU && LD && RU && RD) return 15;
+        if (U && !D && L && R && !LU && !RU) return 32;
+        if (U && D && L && !R && !LU && !LD) return 31;
+        if (!U && D && L && R && !LD && !RD) return 30;
+        if (U && D && !L && R && !RU && !RD) return 29;
+        if (U && !D && !L && R && !RU) return 44;
+        if (U && !D && L && !R && !LU) return 43;
+        if (!U && D && L && !R && !LD) return 42;
+        if (!U && D && !L && R && !RD) return 41;
+        if (U && !D && L && R && !LU) return 40;
+        if (U && D && L && !R && !LD) return 39;
+        if (!U && D && L && R && !RD) return 38;
+        if (U && D && !L && R && !RU) return 37;
+        if (U && !D && L && R && !RU) return 36;
+        if (U && D && L && !R && !LU) return 35;
+        if (!U && D && L && R && !LD) return 34;
+        if (U && D && !L && R && !RD) return 33;
+        if (U && D && L && R) {
+            if (!LU && !LD && !RU && !RD) return 28;
+            if (LU && !LD && !RU && !RD) return 27;
+            if (!LU && LD && !RU && !RD) return 26;
+            if (!LU && !LD && !RU && RD) return 25;
+            if (!LU && !LD && RU && !RD) return 24;
+            if (!LU && !LD && RU && RD) return 23;
+            if (LU && !LD && RU && !RD) return 22;
+            if (!LU && LD && !RU && RD) return 20;
+            if (!LU && LD && RU && RD) return 19;
+            if (LU && !LD && RU && RD) return 18;
+            if (LU && LD && RU && !RD) return 17;
+            if (LU && LD && !RU && RD) return 16;
+            if (LU && LD && RU && RD) return 15;
+        }
+        if (U && D && !L && R) return 14;
+        if (U && D && L && !R) return 13;
+        if (U && !D && L && R) return 12;
+        if (!U && D && L && R) return 11;
+        if (U && !D && !L && R) return 10;
+        if (U && !D && L && !R) return 9;
+        if (!U && D && !L && R) return 8;
+        if (!U && D && L && !R) return 7;
+        if (U && D && !L && !R) return 6;
+        if (!U && !D && L && R) return 5;
+        if (!U && !D && L && !R) return 4;
+        if (!U && !D && !L && R) return 3;
+        if (!U && D && !L && !R) return 2;
+        if (U && !D && !L && !R) return 1;
+        if (!U && !D && !L && !R) return 0;
+        return 15;
+    }
+
+    @Override
+    public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos,
+        @NotNull BlockState state, @NotNull ModelData modelData)
+    {
+        return ModelData.builder().with(SURFACE, computeSurface(level, pos, state)).build();
+    }
+
+    //------------------------------------------------------------------------------
+    //   Quad building
+    //------------------------------------------------------------------------------
+
+    static TextureAtlasSprite sprite(String name) {
+        ResourceLocation rl = name.contains(":") ? new ResourceLocation(name)
+            : new ResourceLocation(FlenixRoads.MODID, "block/" + name);
+        return Minecraft.getInstance().getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(rl);
+    }
+
+    static BakedQuad quad(Direction face, TextureAtlasSprite sp, int tint, float[][] p, float[][] uv) {
+        Vector3f d1 = new Vector3f(p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]);
+        Vector3f d2 = new Vector3f(p[3][0] - p[1][0], p[3][1] - p[1][1], p[3][2] - p[1][2]);
+        Vector3f nrm = d1.cross(d2);
+        if (nrm.lengthSquared() > 0)
+            nrm.normalize();
+        int packedNormal = ((int) (nrm.x * 127) & 255) | (((int) (nrm.y * 127) & 255) << 8)
+            | (((int) (nrm.z * 127) & 255) << 16);
+        int[] data = new int[32];
+        for (int i = 0; i < 4; i++) {
+            int o = i * 8;
+            data[o] = Float.floatToRawIntBits(p[i][0]);
+            data[o + 1] = Float.floatToRawIntBits(p[i][1]);
+            data[o + 2] = Float.floatToRawIntBits(p[i][2]);
+            data[o + 3] = -1;
+            data[o + 4] = Float.floatToRawIntBits(sp.getU(uv[i][0] * 16));
+            data[o + 5] = Float.floatToRawIntBits(sp.getV(uv[i][1] * 16));
+            data[o + 6] = 0;
+            data[o + 7] = packedNormal;
+        }
+        return new BakedQuad(data, tint, face, sp, true);
+    }
+
+    /** Top UVs of the old renderer: rotated 180 degrees (u = 1 - x, v = 1 - z). */
+    static final float[][] UV_TOP_ROT = {{1, 1}, {1, 0}, {0, 0}, {0, 1}};
+    /** Paint UVs: u = x, v = z. */
+    static final float[][] UV_TOP = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
+    /** Side UVs of the old renderer (texture stretched over the side, upside down). */
+    static final float[][] UV_SIDE = {{1, 1}, {1, 0}, {0, 0}, {0, 1}};
+
+    static float[][] topVerts(Surface s, float lift) {
+        return new float[][] {
+            {0, s.nw() + lift, 0}, {0, s.sw() + lift, 1}, {1, s.se() + lift, 1}, {1, s.ne() + lift, 0}};
+    }
+
+    /** Side quad in vanilla vertex order, top edge from corner heights hA (first vertex) and hB (last). */
+    static float[][] sideVerts(Direction d, Surface s, float out) {
+        return switch (d) {
+            case NORTH -> new float[][] {{1, s.ne(), -out}, {1, 0, -out}, {0, 0, -out}, {0, s.nw(), -out}};
+            case EAST -> new float[][] {{1 + out, s.se(), 1}, {1 + out, 0, 1}, {1 + out, 0, 0}, {1 + out, s.ne(), 0}};
+            case SOUTH -> new float[][] {{0, s.sw(), 1 + out}, {0, 0, 1 + out}, {1, 0, 1 + out}, {1, s.se(), 1 + out}};
+            default -> new float[][] {{-out, s.nw(), 0}, {-out, 0, 0}, {-out, 0, 1}, {-out, s.sw(), 1}};
+        };
+    }
+
+    static final float[][] BOTTOM = {{0, 0, 1}, {0, 0, 0}, {1, 0, 0}, {1, 0, 1}};
+
+    /** Upright UVs cropped to the side's height (for the grass road). */
+    static float[][] uprightCropped(float[][] v) {
+        float[][] uv = new float[4][];
+        uv[0] = new float[] {0, 0};
+        uv[1] = new float[] {0, Math.min(1, v[0][1])};
+        uv[2] = new float[] {1, Math.min(1, v[3][1])};
+        uv[3] = new float[] {1, 0};
+        return uv;
+    }
+
+    static final Direction[] SIDES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+    static final float OVER = 0.001f;
+
+    static boolean flatFull(Surface s) {
+        return s.nw() == 1f && s.sw() == 1f && s.se() == 1f && s.ne() == 1f;
+    }
+
+    static Quads build(HeightBlock block, Surface s) {
+        Quads q = new Quads();
+        Direction topCull = flatFull(s) ? Direction.UP : null;
+        float[][] top = topVerts(s, 0);
+
+        if (block instanceof RoadBlock road) {
+            if (road.style == RoadBlock.Style.GRASS) {
+                TextureAtlasSprite grass = sprite("minecraft:block/grass_block_top");
+                TextureAtlasSprite dirt = sprite("minecraft:block/dirt");
+                TextureAtlasSprite overlay = sprite("minecraft:block/grass_block_side_overlay");
+                q.add(topCull, quad(Direction.UP, grass, 0, top, UV_TOP_ROT));
+                for (Direction d : SIDES) {
+                    float[][] v = sideVerts(d, s, 0);
+                    float[][] uv = uprightCropped(v);
+                    q.add(d, quad(d, dirt, -1, v, uv));
+                    q.add(d, quad(d, overlay, 0, v, uv));
+                }
+                q.add(Direction.DOWN, quad(Direction.DOWN, dirt, -1, BOTTOM, UV_SIDE));
+            } else {
+                TextureAtlasSprite sp = sprite(road.texture);
+                q.add(topCull, quad(Direction.UP, sp, -1, top, UV_TOP_ROT));
+                for (Direction d : SIDES)
+                    q.add(d, quad(d, sp, -1, sideVerts(d, s, 0), UV_SIDE));
+                q.add(Direction.DOWN, quad(Direction.DOWN, sp, -1, BOTTOM, UV_SIDE));
+            }
+            if (s.paint() != null)
+                q.add(null, quad(Direction.UP, sprite(s.paint()), -1, topVerts(s, OVER), UV_TOP));
+        } else if (block instanceof SidewalkBlock walk) {
+            TextureAtlasSprite base = sprite(walk.texture);
+            TextureAtlasSprite sideOverlay = sprite("kerboverlay_14");
+            q.add(topCull, quad(Direction.UP, base, -1, top, UV_TOP_ROT));
+            q.add(topCull, quad(Direction.UP, sprite("kerboverlay_" + s.kerb()), -1, topVerts(s, OVER), UV_TOP_ROT));
+            for (Direction d : SIDES) {
+                q.add(d, quad(d, base, -1, sideVerts(d, s, 0), UV_SIDE));
+                q.add(d, quad(d, sideOverlay, -1, sideVerts(d, s, OVER), UV_SIDE));
+            }
+            q.add(Direction.DOWN, quad(Direction.DOWN, base, -1, BOTTOM, UV_SIDE));
+        } else {
+            TextureAtlasSprite grass = sprite("minecraft:block/grass_block_top");
+            TextureAtlasSprite dirt = sprite("minecraft:block/dirt");
+            TextureAtlasSprite sideOverlay = sprite("kerboverlay_14");
+            q.add(topCull, quad(Direction.UP, grass, 0, top, UV_TOP_ROT));
+            q.add(topCull, quad(Direction.UP, sprite("kerboverlay_" + s.kerb()), -1, topVerts(s, OVER), UV_TOP_ROT));
+            for (Direction d : SIDES) {
+                q.add(d, quad(d, dirt, -1, sideVerts(d, s, 0), UV_SIDE));
+                q.add(d, quad(d, sideOverlay, -1, sideVerts(d, s, OVER), UV_SIDE));
+            }
+            q.add(Direction.DOWN, quad(Direction.DOWN, dirt, -1, BOTTOM, UV_SIDE));
+        }
+        return q;
+    }
+
+    //------------------------------------------------------------------------------
+    //   BakedModel
+    //------------------------------------------------------------------------------
+
+    @Override
+    public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
+        @NotNull RandomSource rand, @NotNull ModelData data, @Nullable RenderType renderType)
+    {
+        if (state == null)
+            return Collections.emptyList();
+        Surface s = data.get(SURFACE);
+        if (s == null)
+            s = Surface.flat(HeightBlock.height(state));
+        Surface surface = s;
+        Quads q = CACHE.computeIfAbsent(new Key(state, surface), k -> build(block, surface));
+        return side == null ? q.general : q.culled[side.get3DDataValue()];
+    }
+
+    static final ChunkRenderTypeSet CUTOUT = ChunkRenderTypeSet.of(RenderType.cutoutMipped());
+
+    @Override
+    public @NotNull ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand,
+        @NotNull ModelData data)
+    {
+        return CUTOUT;
+    }
+
+    @Override
+    public boolean useAmbientOcclusion() {
+        return true;
+    }
+
+    @Override
+    public boolean isGui3d() {
+        return true;
+    }
+
+    @Override
+    public boolean usesBlockLight() {
+        return true;
+    }
+
+    @Override
+    public boolean isCustomRenderer() {
+        return false;
+    }
+
+    @Override
+    public TextureAtlasSprite getParticleIcon() {
+        if (block instanceof RoadBlock road)
+            return sprite(road.style == RoadBlock.Style.GRASS ? "minecraft:block/dirt" : road.texture);
+        if (block instanceof SidewalkBlock walk)
+            return sprite(walk.texture);
+        return sprite("minecraft:block/dirt");
+    }
+
+    static ItemTransform tr(float rx, float ry, float rz, float tx, float ty, float tz, float sc) {
+        return new ItemTransform(new Vector3f(rx, ry, rz), new Vector3f(tx / 16f, ty / 16f, tz / 16f),
+            new Vector3f(sc, sc, sc));
+    }
+
+    public static final ItemTransforms BLOCK_TRANSFORMS = new ItemTransforms(
+        tr(75, 45, 0, 0, 2.5f, 0, 0.375f),
+        tr(75, 45, 0, 0, 2.5f, 0, 0.375f),
+        tr(0, 225, 0, 0, 0, 0, 0.4f),
+        tr(0, 45, 0, 0, 0, 0, 0.4f),
+        tr(0, 0, 0, 0, 0, 0, 1f),
+        tr(30, 225, 0, 0, 0, 0, 0.625f),
+        tr(0, 0, 0, 0, 3, 0, 0.25f),
+        tr(0, 0, 0, 0, 0, 0, 0.5f));
+
+    @Override
+    public ItemTransforms getTransforms() {
+        return BLOCK_TRANSFORMS;
+    }
+
+    @Override
+    public ItemOverrides getOverrides() {
+        return overrides;
+    }
+
+    private TextureAtlasSprite particle() {
+        return getParticleIcon();
+    }
+
+    private final ItemOverrides overrides = new ItemOverrides() {
+        @Override
+        public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel level,
+            @Nullable LivingEntity entity, int seed)
+        {
+            int h = HeightBlockItem.heightOf(stack);
+            return ITEM_CACHE.computeIfAbsent(block.getClass().getName() + "|" + block.getDescriptionId() + "|" + h,
+                k -> new ItemModel(build(block, Surface.flat((h + 1) / 16f)).all, SurfaceModel.this::particle));
+        }
+    };
+
+    //------------------------------------------------------------------------------
+    //   Items
+    //------------------------------------------------------------------------------
+
+    /** Inventory model of paint items: half-height tarmac with the paint on top (RoadPaintRenderingHandler). */
+    public static class PaintItemModel extends ItemModel {
+        private final PaintBlock paint;
+
+        public PaintItemModel(PaintBlock paint) {
+            super(Collections.emptyList(), () -> sprite(paint.textureName(0)));
+            this.paint = paint;
+        }
+
+        @Override
+        public ItemOverrides getOverrides() {
+            return paintOverrides;
+        }
+
+        private final ItemOverrides paintOverrides = new ItemOverrides() {
+            @Override
+            public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel level,
+                @Nullable LivingEntity entity, int seed)
+            {
+                int meta = PaintBlockItem.baseMeta(stack);
+                return ITEM_CACHE.computeIfAbsent(paint.getDescriptionId() + "|" + meta, k -> {
+                    HeightBlock base = FlenixRoads.ROADS.get("road_block_base1").get();
+                    Surface s = new Surface(0.5f, 0.5f, 0.5f, 0.5f, paint.textureName(paint.itemTexture(meta)), 0);
+                    return new ItemModel(build(base, s).all, () -> sprite(paint.textureName(0)));
+                });
+            }
+        };
+    }
+
+    public static class ItemModel implements BakedModel {
+        private final List<BakedQuad> quads;
+        private final java.util.function.Supplier<TextureAtlasSprite> particle;
+
+        public ItemModel(List<BakedQuad> quads, java.util.function.Supplier<TextureAtlasSprite> particle) {
+            this.quads = quads;
+            this.particle = particle;
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
+            return side == null ? quads : Collections.emptyList();
+        }
+
+        @Override
+        public boolean useAmbientOcclusion() {
+            return true;
+        }
+
+        @Override
+        public boolean isGui3d() {
+            return true;
+        }
+
+        @Override
+        public boolean usesBlockLight() {
+            return true;
+        }
+
+        @Override
+        public boolean isCustomRenderer() {
+            return false;
+        }
+
+        @Override
+        public TextureAtlasSprite getParticleIcon() {
+            return particle.get();
+        }
+
+        @Override
+        public ItemTransforms getTransforms() {
+            return BLOCK_TRANSFORMS;
+        }
+
+        @Override
+        public ItemOverrides getOverrides() {
+            return ItemOverrides.EMPTY;
+        }
+
+        @Override
+        public List<RenderType> getRenderTypes(ItemStack stack, boolean fabulous) {
+            return List.of(RenderTypeHelper.getEntityRenderType(RenderType.cutout(), fabulous));
+        }
+    }
+}
