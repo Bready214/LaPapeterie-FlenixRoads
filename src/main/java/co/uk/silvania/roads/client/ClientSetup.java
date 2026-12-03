@@ -25,6 +25,7 @@ public class ClientSetup {
         bus.addListener(ClientSetup::bakingCompleted);
         bus.addListener(ClientSetup::blockColors);
         bus.addListener(ClientSetup::itemColors);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ScrollHandler::onScroll);
     }
 
     static ModelResourceLocation inventory(Block block) {
@@ -41,6 +42,7 @@ public class ClientSetup {
     static void modifyBakingResult(ModelEvent.ModifyBakingResult e) {
         var models = e.getModels();
         FlenixRoads.ROADS.values().forEach(r -> surface(models, r.get()));
+        FlenixRoads.MC_SURFACES.values().forEach(r -> surface(models, r.get()));
         FlenixRoads.SIDEWALKS.values().forEach(r -> surface(models, r.get()));
         surface(models, FlenixRoads.SIDEWALK_GRASS.get());
         for (RegistryObject<PaintBlock> r : FlenixRoads.PAINTS.values())

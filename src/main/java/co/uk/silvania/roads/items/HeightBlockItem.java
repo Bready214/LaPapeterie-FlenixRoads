@@ -29,6 +29,15 @@ public class HeightBlockItem extends BlockItem {
         return stack;
     }
 
+    public static void setHeight(ItemStack stack, int height) {
+        stack.getOrCreateTagElement(BLOCK_STATE_TAG).putString(HeightBlock.HEIGHT.getName(), Integer.toString(height));
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return getBlock().getName();
+    }
+
     public static int heightOf(ItemStack stack) {
         CompoundTag tag = stack.getTag();
         if (tag != null && tag.contains(BLOCK_STATE_TAG)) {
@@ -45,5 +54,6 @@ public class HeightBlockItem extends BlockItem {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tooltip.flenixroads.height", heightOf(stack) + 1).withStyle(ChatFormatting.GRAY));
+        tip.add(Component.translatable("tooltip.flenixroads.scroll").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

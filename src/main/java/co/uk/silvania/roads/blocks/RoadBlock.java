@@ -1,6 +1,11 @@
 package co.uk.silvania.roads.blocks;
 
+import org.jetbrains.annotations.Nullable;
+
 import co.uk.silvania.roads.FlenixRoads;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -26,12 +31,33 @@ public class RoadBlock extends HeightBlock {
     /** Texture name (flenixroads:block/...) or full sprite id for vanilla textures. */
     public final String texture;
     public final boolean tarmac;
+    /** Side and bottom textures (same as {@link #texture} unless the vanilla block has distinct faces). */
+    public final String sideTexture, bottomTexture;
+    /** Vanilla block this surface copies (named "Route : <block>"), or null. */
+    @Nullable
+    public final Block source;
 
     public RoadBlock(Properties props, Style style, String texture, boolean tarmac) {
+        this(props, style, texture, texture, texture, tarmac, null);
+    }
+
+    public RoadBlock(Properties props, Style style, String texture, String sideTexture, String bottomTexture,
+        boolean tarmac, @Nullable Block source)
+    {
         super(props, Family.ROAD);
         this.style = style;
         this.texture = texture;
+        this.sideTexture = sideTexture;
+        this.bottomTexture = bottomTexture;
         this.tarmac = tarmac;
+        this.source = source;
+    }
+
+    @Override
+    public MutableComponent getName() {
+        if (source != null)
+            return Component.translatable("block.flenixroads.mc_surface", source.getName());
+        return super.getName();
     }
 
     @Override

@@ -250,6 +250,7 @@
   "block.flenixroads.line_block4.1": "Peinture : Ligne épaisse jaune",
   "block.flenixroads.line_block4.2": "Peinture : Ligne épaisse diagonale jaune",
   "block.flenixroads.line_block4.3": "Peinture : Ligne épaisse diagonale jaune",
+  "block.flenixroads.mc_surface": "Route : %s",
   "block.flenixroads.road_block_base1": "Route en bitume",
   "block.flenixroads.road_block_blue": "Route en bitume bleu",
   "block.flenixroads.road_block_concrete": "Route en béton",
@@ -294,9 +295,12 @@
   "item.flenixroads.pneumatic_drill": "Marteau-piqueur",
   "item.flenixroads.tarmac_cutter": "Découpeuse à bitume",
   "item.flenixroads.tarmac_fragments": "Fragments de bitume",
+  "itemGroup.flenixroads.minecraft": "[FlenixRoutes] Blocs Minecraft",
   "itemGroup.flenixroads.paints": "[FlenixRoutes] Peintures",
   "itemGroup.flenixroads.roads": "[FlenixRoutes] Routes",
   "itemGroup.flenixroads.sidewalks": "[FlenixRoutes] Trottoirs",
   "itemGroup.flenixroads.tools": "[FlenixRoutes] Outils",
-  "tooltip.flenixroads.height": "Hauteur : %s / 16"
+  "message.flenixroads.height": "Hauteur : %s / 16",
+  "tooltip.flenixroads.height": "Hauteur : %s / 16",
+  "tooltip.flenixroads.scroll": "Accroupi + molette : changer la hauteur"
 }

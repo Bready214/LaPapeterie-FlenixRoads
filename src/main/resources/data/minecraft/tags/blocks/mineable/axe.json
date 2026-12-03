@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "flenixroads:mc_oak_planks",
+    "flenixroads:mc_spruce_planks",
+    "flenixroads:mc_birch_planks",
+    "flenixroads:mc_jungle_planks",
+    "flenixroads:mc_acacia_planks",
+    "flenixroads:mc_dark_oak_planks",
+    "flenixroads:mc_mangrove_planks",
+    "flenixroads:mc_cherry_planks",
+    "flenixroads:mc_bamboo_planks",
+    "flenixroads:mc_bamboo_mosaic",
+    "flenixroads:mc_crimson_planks",
+    "flenixroads:mc_warped_planks"
+  ]
+}

@@ -250,6 +250,7 @@
   "block.flenixroads.line_block4.1": "Yellow Thick Single Line Paint",
   "block.flenixroads.line_block4.2": "Yellow Thick Single Line Diagonal Paint",
   "block.flenixroads.line_block4.3": "Yellow Thick Single Line Diagonal Paint",
+  "block.flenixroads.mc_surface": "%s Road",
   "block.flenixroads.road_block_base1": "Tarmac Road",
   "block.flenixroads.road_block_blue": "Blue Tarmac Road",
   "block.flenixroads.road_block_concrete": "Concrete Road",
@@ -294,9 +295,12 @@
   "item.flenixroads.pneumatic_drill": "Pneumatic Drill",
   "item.flenixroads.tarmac_cutter": "Tarmac Cutter",
   "item.flenixroads.tarmac_fragments": "Tarmac Fragments",
+  "itemGroup.flenixroads.minecraft": "[FlenixRoads] Minecraft Blocks",
   "itemGroup.flenixroads.paints": "[FlenixRoads] Paints",
   "itemGroup.flenixroads.roads": "[FlenixRoads] Roads",
   "itemGroup.flenixroads.sidewalks": "[FlenixRoads] Sidewalks",
   "itemGroup.flenixroads.tools": "[FlenixRoads] Tools",
-  "tooltip.flenixroads.height": "Height: %s / 16"
+  "message.flenixroads.height": "Height: %s / 16",
+  "tooltip.flenixroads.height": "Height: %s / 16",
+  "tooltip.flenixroads.scroll": "Sneak + scroll: change height"
 }

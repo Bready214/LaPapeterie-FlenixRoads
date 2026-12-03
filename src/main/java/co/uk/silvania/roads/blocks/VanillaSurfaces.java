@@ -1,0 +1,133 @@
+package co.uk.silvania.roads.blocks;
+
+/**
+ * Minecraft blocks available as road surfaces ("mc_<id>" blocks: height 1/16 to 16/16, slopes, paint).
+ * One entry per line: "id tool [top [side [bottom]]]".
+ * id = vanilla block id; tool = p (pickaxe), s (shovel), a (axe), h (hoe), - (none);
+ * textures default to minecraft:block/<id>, "=top" reuses the top texture.
+ * The blockstate / model JSONs and the mineable tags are generated from this list (tools/gen_vanilla.js).
+ */
+public final class VanillaSurfaces {
+
+    private VanillaSurfaces() {}
+
+    public static final String[] ENTRIES = {
+        // --- Stone ---
+        "stone p",
+        "cobblestone p",
+        "mossy_cobblestone p",
+        "smooth_stone p",
+        "stone_bricks p",
+        "mossy_stone_bricks p",
+        "cracked_stone_bricks p",
+        "chiseled_stone_bricks p",
+        "andesite p",
+        "polished_andesite p",
+        "diorite p",
+        "polished_diorite p",
+        "granite p",
+        "polished_granite p",
+        "deepslate p deepslate_top deepslate deepslate_top",
+        "cobbled_deepslate p",
+        "polished_deepslate p",
+        "deepslate_bricks p",
+        "cracked_deepslate_bricks p",
+        "deepslate_tiles p",
+        "cracked_deepslate_tiles p",
+        "chiseled_deepslate p",
+        "tuff p",
+        "calcite p",
+        "dripstone_block p",
+        "smooth_basalt p",
+        "basalt p basalt_top basalt_side basalt_top",
+        "polished_basalt p polished_basalt_top polished_basalt_side polished_basalt_top",
+        "blackstone p blackstone_top blackstone blackstone_top",
+        "polished_blackstone p",
+        "polished_blackstone_bricks p",
+        "cracked_polished_blackstone_bricks p",
+        "chiseled_polished_blackstone p",
+        "gilded_blackstone p",
+        "obsidian p",
+        "bricks p",
+        "mud_bricks p",
+        "packed_mud p",
+        // --- Sand / earth ---
+        "red_sand s",
+        "sandstone p sandstone_top sandstone sandstone_bottom",
+        "smooth_sandstone p sandstone_top =top =top",
+        "cut_sandstone p sandstone_top cut_sandstone sandstone_top",
+        "chiseled_sandstone p sandstone_top chiseled_sandstone sandstone_top",
+        "red_sandstone p red_sandstone_top red_sandstone red_sandstone_bottom",
+        "smooth_red_sandstone p red_sandstone_top =top =top",
+        "cut_red_sandstone p red_sandstone_top cut_red_sandstone red_sandstone_top",
+        "chiseled_red_sandstone p red_sandstone_top chiseled_red_sandstone red_sandstone_top",
+        "coarse_dirt s",
+        "rooted_dirt s",
+        "podzol s podzol_top podzol_side dirt",
+        "mycelium s mycelium_top mycelium_side dirt",
+        "dirt_path s dirt_path_top dirt_path_side dirt",
+        "mud s",
+        "clay s",
+        "moss_block h",
+        "snow_block s snow =top =top",
+        "packed_ice p",
+        "blue_ice p",
+        // --- Nether / End / ocean ---
+        "netherrack p",
+        "nether_bricks p",
+        "red_nether_bricks p",
+        "cracked_nether_bricks p",
+        "chiseled_nether_bricks p",
+        "soul_soil s",
+        "soul_sand s",
+        "end_stone p",
+        "end_stone_bricks p",
+        "purpur_block p",
+        "purpur_pillar p purpur_pillar_top purpur_pillar purpur_pillar_top",
+        "prismarine p",
+        "prismarine_bricks p",
+        "dark_prismarine p",
+        // --- Quartz / metal ---
+        "quartz_block p quartz_block_top quartz_block_side quartz_block_bottom",
+        "smooth_quartz p quartz_block_bottom =top =top",
+        "quartz_bricks p",
+        "chiseled_quartz_block p chiseled_quartz_block_top chiseled_quartz_block chiseled_quartz_block_top",
+        "quartz_pillar p quartz_pillar_top quartz_pillar quartz_pillar_top",
+        "iron_block p",
+        "gold_block p",
+        "copper_block p",
+        "exposed_copper p",
+        "weathered_copper p",
+        "oxidized_copper p",
+        "cut_copper p",
+        "exposed_cut_copper p",
+        "weathered_cut_copper p",
+        "oxidized_cut_copper p",
+        // --- Wood ---
+        "oak_planks a",
+        "spruce_planks a",
+        "birch_planks a",
+        "jungle_planks a",
+        "acacia_planks a",
+        "dark_oak_planks a",
+        "mangrove_planks a",
+        "cherry_planks a",
+        "bamboo_planks a",
+        "bamboo_mosaic a",
+        "crimson_planks a",
+        "warped_planks a",
+        // --- Misc ---
+        "hay_block h hay_block_top hay_block_side hay_block_top",
+        "bone_block p bone_block_top bone_block_side bone_block_top",
+        "terracotta p",
+        // --- Colours (one per dye colour) ---
+        "#COLOR#_terracotta p",
+        "#COLOR#_concrete p",
+        "#COLOR#_concrete_powder s",
+        "#COLOR#_wool -",
+        "#COLOR#_glazed_terracotta p",
+    };
+
+    public static final String[] COLORS = {"white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow",
+        "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink"};
+}

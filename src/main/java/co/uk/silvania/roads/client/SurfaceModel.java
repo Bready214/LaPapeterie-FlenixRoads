@@ -134,7 +134,14 @@ public class SurfaceModel implements IDynamicBakedModel {
         if (!(state.getBlock() instanceof HeightBlock self))
             return Surface.flat(1f);
         float a = HeightBlock.height(state);
-        float n = neighbourHeight(self, level, pos, 0, -1);
+        int kerb = 0;
+        if (self instanceof SidewalkBlock || self instanceof GrassKerbBlock)
+            kerb = kerbIndex(self, level, pos);
+        // A block covered by another surface block (or a full block) is buried: it no longer slopes,
+        // otherwise its raised top / sides would run through the block above (double texture, dark faces).
+        if (isCovered(level, pos))
+            return new Surface(a, a, a, a, null, kerb);
+        float n =neighbourHeight(self, level, pos, 0, -1);
         float ne = neighbourHeight(self, level, pos, 1, -1);
         float e = neighbourHeight(self, level, pos, 1, 0);
         float se = neighbourHeight(self, level, pos, 1, 1);
@@ -154,10 +161,16 @@ public class SurfaceModel implements IDynamicBakedModel {
             if (above.getBlock() instanceof PaintBlock pb)
                 paint = pb.textureName(pb.textureIndex(level, pos.above(), above));
         }
-        int kerb = 0;
-        if (self instanceof SidewalkBlock || self instanceof GrassKerbBlock)
-            kerb = kerbIndex(self, level, pos);
         return new Surface(cNW, cSW, cSE, cNE, paint, kerb);
+    }
+
+    /** True when the block above hides this one's top: another surface block or a full block. */
+    static boolean isCovered(BlockGetter level, BlockPos pos) {
+        BlockPos up = pos.above();
+        BlockState above = level.getBlockState(up);
+        if (above.isAir() || above.getBlock() instanceof PaintBlock)
+            return false;
+        return above.getBlock() instanceof HeightBlock || above.isCollisionShapeFullBlock(level, up);
     }
 
     static boolean kerbConnects(Block self, BlockGetter level, BlockPos p) {
@@ -331,10 +344,15 @@ public class SurfaceModel implements IDynamicBakedModel {
                 q.add(Direction.DOWN, quad(Direction.DOWN, dirt, -1, BOTTOM, UV_SIDE));
             } else {
                 TextureAtlasSprite sp = sprite(road.texture);
+                TextureAtlasSprite side = sprite(road.sideTexture);
+                boolean upright = road.style == RoadBlock.Style.VANILLA;
                 q.add(topCull, quad(Direction.UP, sp, -1, top, UV_TOP_ROT));
-                for (Direction d : SIDES)
-                    q.add(d, quad(d, sp, -1, sideVerts(d, s, 0), UV_SIDE));
-                q.add(Direction.DOWN, quad(Direction.DOWN, sp, -1, BOTTOM, UV_SIDE));
+                for (Direction d : SIDES) {
+                    // Vanilla textures are drawn upright, cropped from their top like vanilla slabs.
+                    float[][] v = sideVerts(d, s, 0);
+                    q.add(d, quad(d, side, -1, v, upright ? uprightCropped(v) : UV_SIDE));
+                }
+                q.add(Direction.DOWN, quad(Direction.DOWN, sprite(road.bottomTexture), -1, BOTTOM, UV_SIDE));
             }
             if (s.paint() != null)
                 q.add(null, quad(Direction.UP, sprite(s.paint()), -1, topVerts(s, OVER), UV_TOP));

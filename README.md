@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.0.1-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.1.0-6C5CE7)
 
 Portage 1.20.1 de FlenixRoads 0.10.0.
 
@@ -33,6 +33,9 @@ Portage 1.20.1 de FlenixRoads 0.10.0.
 - Blocs de route à **hauteur réglable**, du niveau 1/16 au bloc plein.
 - Pentes lissées entre les blocs de route voisins compatibles.
 - Plusieurs revêtements et surfaces : asphalte, pierre, herbe, terre, gravier et sable.
+- **182 blocs Minecraft** utilisables comme surfaces (pierres, deepslate, briques, bois, cuivre, quartz, béton, terre cuite, laine…) dans l’onglet « Blocs Minecraft ».
+- **Accroupi + molette** avec un bloc en main : hauteur de 1/16 à 16/16.
+- Les blocs recouverts par un autre bloc ne forment plus de pente (plus de double texture).
 - Trottoirs, bordures et raccords visuels.
 - Peintures et marquages au sol qui se posent sur les routes et en suivent la surface.
 - Variantes créatives disponibles dans les onglets du mod.
@@ -40,7 +43,7 @@ Portage 1.20.1 de FlenixRoads 0.10.0.
 ## 📦 Installation
 
 1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
-2. Téléchargez [`flenixroads-1.0.1.jar`](../../releases/latest) depuis les [Releases](../../releases).
+2. Téléchargez [`lapapeterie_flenixroads-1.1.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Placez le JAR dans `mods/`.
 4. Pour une partie multijoueur, installez le mod sur le serveur et les clients avec des versions compatibles.
 
@@ -49,6 +52,7 @@ Aucune dépendance à un autre mod n’est déclarée. **Java 17** est requis po
 ## 🎮 Construire une route
 
 - Choisissez une variante de route dans l’onglet créatif et placez-la pour créer le tracé.
+- Accroupi + molette avec le bloc en main pour augmenter ou réduire sa hauteur (affichée dans la barre d’action).
 - Les hauteurs disponibles permettent de réaliser des chaussées plus basses ou plus élevées qu’un bloc standard.
 - Les blocs voisins compatibles forment des transitions et pentes visuelles.
 - Posez les marquages sur la surface d’une route; ils sont supprimés avec leur support.

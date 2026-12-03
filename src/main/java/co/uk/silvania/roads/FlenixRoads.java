@@ -10,16 +10,20 @@ import co.uk.silvania.roads.blocks.GrassKerbBlock;
 import co.uk.silvania.roads.blocks.PaintBlock;
 import co.uk.silvania.roads.blocks.RoadBlock;
 import co.uk.silvania.roads.blocks.SidewalkBlock;
+import co.uk.silvania.roads.blocks.VanillaSurfaces;
+import co.uk.silvania.roads.network.FRNetwork;
 import co.uk.silvania.roads.client.ClientSetup;
 import co.uk.silvania.roads.items.HeightBlockItem;
 import co.uk.silvania.roads.items.PaintBlockItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -46,6 +50,8 @@ public class FlenixRoads {
     public static final Map<String, RegistryObject<SidewalkBlock>> SIDEWALKS = new LinkedHashMap<>();
     public static final List<RegistryObject<Block>> STREET_BLOCKS = new ArrayList<>();
     public static final Map<String, RegistryObject<PaintBlock>> PAINTS = new LinkedHashMap<>();
+    /** Minecraft blocks as road surfaces (see VanillaSurfaces). */
+    public static final Map<String, RegistryObject<RoadBlock>> MC_SURFACES = new LinkedHashMap<>();
     public static RegistryObject<GrassKerbBlock> SIDEWALK_GRASS;
 
     public static RegistryObject<Item> PNEUMATIC_DRILL, TARMAC_CUTTER, IMPACT_WRENCH, TARMAC_FRAGMENTS;
@@ -68,6 +74,28 @@ public class FlenixRoads {
 
     static void vanillaRoad(String name, String texture, RoadBlock.Style style, BlockBehaviour.Properties props) {
         ROADS.put(name, block(name, () -> new RoadBlock(props, style, texture, false), true));
+    }
+
+    static String mcTexture(String id, String tex, String top) {
+        if (tex.equals("=top"))
+            return top;
+        return "minecraft:block/" + tex;
+    }
+
+    static void mcSurface(String entry) {
+        String[] f = entry.trim().split("\\s+");
+        String id = f[0];
+        String top = mcTexture(id, f.length > 2 ? f[2] : id, null);
+        String side = f.length > 3 ? mcTexture(id, f[3], top) : top;
+        String bottom = f.length > 4 ? mcTexture(id, f[4], top) : top;
+        String name = "mc_" + id;
+        MC_SURFACES.put(name, block(name, () -> {
+            Block src = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id));
+            if (src == null || src == Blocks.AIR)
+                throw new IllegalStateException("Unknown vanilla block " + id);
+            return new RoadBlock(BlockBehaviour.Properties.copy(src), RoadBlock.Style.VANILLA, top, side, bottom, false,
+                src);
+        }, true));
     }
 
     static void paint(String name, PaintBlock.Kind kind, String texture) {
@@ -103,6 +131,15 @@ public class FlenixRoads {
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.6f).sound(SoundType.GRAVEL));
         vanillaRoad("road_block_sand", "minecraft:block/sand", RoadBlock.Style.VANILLA,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5f).sound(SoundType.SAND));
+
+        // --- Minecraft blocks as surfaces ---
+        for (String e : VanillaSurfaces.ENTRIES) {
+            if (e.contains("#COLOR#"))
+                for (String c : VanillaSurfaces.COLORS)
+                    mcSurface(e.replace("#COLOR#", c));
+            else
+                mcSurface(e);
+        }
 
         // --- Sidewalks ---
         SIDEWALK_GRASS = block("sidewalk_grass", () -> new GrassKerbBlock(
@@ -145,6 +182,12 @@ public class FlenixRoads {
         .displayItems((p, out) -> ROADS.values().forEach(r -> heights(out, r.get())))
         .build());
 
+    public static final RegistryObject<CreativeModeTab> TAB_MC = TABS.register("minecraft", () -> CreativeModeTab.builder()
+        .title(Component.translatable("itemGroup.flenixroads.minecraft"))
+        .icon(() -> HeightBlockItem.stackFor(MC_SURFACES.get("mc_stone_bricks").get(), 7))
+        .displayItems((p, out) -> MC_SURFACES.values().forEach(r -> out.accept(HeightBlockItem.stackFor(r.get(), 15))))
+        .build());
+
     public static final RegistryObject<CreativeModeTab> TAB_PAINTS = TABS.register("paints", () -> CreativeModeTab.builder()
         .title(Component.translatable("itemGroup.flenixroads.paints"))
         .icon(() -> PaintBlockItem.stackFor(PAINTS.get("line_block1").get(), 0))
@@ -180,6 +223,7 @@ public class FlenixRoads {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         TABS.register(bus);
+        FRNetwork.register();
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientSetup.init(bus));
     }
 }
