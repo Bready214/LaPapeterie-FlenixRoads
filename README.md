@@ -21,12 +21,12 @@ Portage 1.20.1 de FlenixRoads 0.10.0.
 
 - [Fonctionnalités](#-fonctionnalités)
 - [Installation](#-installation)
-- [Construire une route](#-construire-une-route)
+- [Prise en main](#-prise-en-main)
 - [Outils](#-outils)
 - [Commandes et configuration](#-commandes-et-configuration)
 - [Compiler depuis les sources](#-compiler-depuis-les-sources)
-- [Mods de la suite « La Papeterie »](#-mods-de-la-suite--la-papeterie-)
-- [Crédits](#-crédits)
+- [La suite La Papeterie](#-la-suite-la-papeterie)
+- [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
 
@@ -49,7 +49,7 @@ Portage 1.20.1 de FlenixRoads 0.10.0.
 
 Aucune dépendance à un autre mod n’est déclarée. **Java 17** est requis pour compiler le projet.
 
-## 🎮 Construire une route
+## 🎮 Prise en main
 
 - Choisissez une variante de route dans l’onglet créatif et placez-la pour créer le tracé.
 - Accroupi + molette avec le bloc en main pour augmenter ou réduire sa hauteur (affichée dans la barre d’action).
@@ -85,7 +85,7 @@ Prérequis : **JDK 17**.
 
 Le JAR est généré dans `build/libs/`.
 
-## 🧩 Mods de la suite « La Papeterie »
+## 🧩 La suite La Papeterie
 
 La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
 
@@ -107,6 +107,6 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
-## 📄 Crédits
+## 📄 Crédits et licence
 
 Portage Minecraft 1.20.1 par **Bready**, basé sur **FlenixRoads 0.10.0** de Flenix. Le projet d’origine est indiqué comme « All Rights Reserved »; consultez ses crédits et conditions avant toute redistribution ou réutilisation.
