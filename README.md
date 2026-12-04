@@ -73,6 +73,8 @@ Aucune commande dédiée ni configuration propre au mod n’est déclarée.
 
 ### 🖼️ Qualité des textures
 
+> **Réaliste dessiné de zéro** : enrobés, bétons, boue et enrobés colorés dessinés en 512 px avec 4 versions chacun (fissures, taches, granulats différents) tirées au hasard par bloc ; pavés et dalles redessinés pavé par pavé ; marquages au sol en peinture routière usée. Dans `lapapeterie_quality/realistic/`.
+
 > En **Réaliste**, chaque bloc de route/trottoir tire au hasard (selon sa position) une des 4 variantes de texture et une rotation : les fissures et taches ne se répètent plus d'un bloc à l'autre.
 
 Les textures sont en **64x64 par défaut** (qualité Moyenne). Avec [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite), chaque joueur choisit la qualité de ce mod : très basse (16x16), basse (32x32), moyenne (64x64), haute (128x128), très haute (256x256) ou ultra (512x512).
