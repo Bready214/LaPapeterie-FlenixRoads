@@ -58,7 +58,7 @@ public class SurfaceModel implements IDynamicBakedModel {
     public static final ModelProperty<Surface> SURFACE = new ModelProperty<>();
 
     /** Corner heights of the top (relative to the block's base), paint texture above, kerb overlay index. */
-    /** look : 0..15, variante de texture (0..3, si le pack Qualité « Réaliste » en fournit) x rotation du dessus. */
+    /** look : 0..15, variante de texture (look & 7 : 0..7, si le pack Qualité « Réaliste » en fournit). */
     public record Surface(float nw, float sw, float se, float ne, @Nullable String paint, int kerb, int look) {
         Surface(float nw, float sw, float se, float ne, @Nullable String paint, int kerb) {
             this(nw, sw, se, ne, paint, kerb, 0);
@@ -368,8 +368,9 @@ public class SurfaceModel implements IDynamicBakedModel {
         Quads q = new Quads();
         Direction topCull = flatFull(s) ? Direction.UP : null;
         float[][] top = topVerts(s, 0);
-        int vn = s.look() >> 2;
-        float[][] uvTop = rotUv(UV_TOP_ROT, s.look() & 3);
+        // Pas de rotation : les variantes partagent leurs bords et se raccordent seulement dans le même sens.
+        int vn = s.look() & 7;
+        float[][] uvTop = UV_TOP_ROT;
 
         if (block instanceof RoadBlock road) {
             if (road.style == RoadBlock.Style.GRASS) {
