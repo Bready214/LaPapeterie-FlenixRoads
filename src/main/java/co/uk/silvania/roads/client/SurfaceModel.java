@@ -358,6 +358,12 @@ public class SurfaceModel implements IDynamicBakedModel {
         return s.nw() == 1f && s.sw() == 1f && s.se() == 1f && s.ne() == 1f;
     }
 
+    /** A side rising above the block (slope towards a higher column) must not be culled by a full neighbour. */
+    static Direction sideCull(Direction d, Surface s) {
+        float[][] v = sideVerts(d, s, 0);
+        return v[0][1] <= 1f && v[3][1] <= 1f ? d : null;
+    }
+
     static Quads build(HeightBlock block, Surface s) {
         Quads q = new Quads();
         Direction topCull = flatFull(s) ? Direction.UP : null;
@@ -374,8 +380,8 @@ public class SurfaceModel implements IDynamicBakedModel {
                 for (Direction d : SIDES) {
                     float[][] v = sideVerts(d, s, 0);
                     float[][] uv = uprightCropped(v);
-                    q.add(d, quad(d, dirt, -1, v, uv));
-                    q.add(d, quad(d, overlay, 0, v, uv));
+                    q.add(sideCull(d, s), quad(d, dirt, -1, v, uv));
+                    q.add(sideCull(d, s), quad(d, overlay, 0, v, uv));
                 }
                 q.add(Direction.DOWN, quad(Direction.DOWN, dirt, -1, BOTTOM, UV_SIDE));
             } else {
@@ -386,7 +392,7 @@ public class SurfaceModel implements IDynamicBakedModel {
                 for (Direction d : SIDES) {
                     // Vanilla textures are drawn upright, cropped from their top like vanilla slabs.
                     float[][] v = sideVerts(d, s, 0);
-                    q.add(d, quad(d, side, -1, v, upright ? uprightCropped(v) : UV_SIDE));
+                    q.add(sideCull(d, s), quad(d, side, -1, v, upright ? uprightCropped(v) : UV_SIDE));
                 }
                 q.add(Direction.DOWN, quad(Direction.DOWN, sprite(road.bottomTexture), -1, BOTTOM, UV_SIDE));
             }
@@ -398,8 +404,8 @@ public class SurfaceModel implements IDynamicBakedModel {
             q.add(topCull, quad(Direction.UP, base, -1, top, uvTop));
             q.add(topCull, quad(Direction.UP, sprite("kerboverlay_" + s.kerb()), -1, topVerts(s, OVER), UV_TOP_ROT));
             for (Direction d : SIDES) {
-                q.add(d, quad(d, base, -1, sideVerts(d, s, 0), UV_SIDE));
-                q.add(d, quad(d, sideOverlay, -1, sideVerts(d, s, OVER), UV_SIDE));
+                q.add(sideCull(d, s), quad(d, base, -1, sideVerts(d, s, 0), UV_SIDE));
+                q.add(sideCull(d, s), quad(d, sideOverlay, -1, sideVerts(d, s, OVER), UV_SIDE));
             }
             q.add(Direction.DOWN, quad(Direction.DOWN, base, -1, BOTTOM, UV_SIDE));
         } else {
@@ -409,8 +415,8 @@ public class SurfaceModel implements IDynamicBakedModel {
             q.add(topCull, quad(Direction.UP, grass, 0, top, UV_TOP_ROT));
             q.add(topCull, quad(Direction.UP, sprite("kerboverlay_" + s.kerb()), -1, topVerts(s, OVER), UV_TOP_ROT));
             for (Direction d : SIDES) {
-                q.add(d, quad(d, dirt, -1, sideVerts(d, s, 0), UV_SIDE));
-                q.add(d, quad(d, sideOverlay, -1, sideVerts(d, s, OVER), UV_SIDE));
+                q.add(sideCull(d, s), quad(d, dirt, -1, sideVerts(d, s, 0), UV_SIDE));
+                q.add(sideCull(d, s), quad(d, sideOverlay, -1, sideVerts(d, s, OVER), UV_SIDE));
             }
             q.add(Direction.DOWN, quad(Direction.DOWN, dirt, -1, BOTTOM, UV_SIDE));
         }
