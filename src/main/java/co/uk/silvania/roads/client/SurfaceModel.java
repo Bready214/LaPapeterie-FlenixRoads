@@ -58,10 +58,44 @@ public class SurfaceModel implements IDynamicBakedModel {
     public static final ModelProperty<Surface> SURFACE = new ModelProperty<>();
 
     /** Corner heights of the top (relative to the block's base), paint texture above, kerb overlay index. */
-    public record Surface(float nw, float sw, float se, float ne, @Nullable String paint, int kerb) {
+    /** look : 0..15, variante de texture (0..3, si le pack Qualité « Réaliste » en fournit) x rotation du dessus. */
+    public record Surface(float nw, float sw, float se, float ne, @Nullable String paint, int kerb, int look) {
+        Surface(float nw, float sw, float se, float ne, @Nullable String paint, int kerb) {
+            this(nw, sw, se, ne, paint, kerb, 0);
+        }
+
         static Surface flat(float a) {
             return new Surface(a, a, a, a, null, 0);
         }
+
+        Surface withLook(int look) {
+            return new Surface(nw, sw, se, ne, paint, kerb, look);
+        }
+    }
+
+    /** Tirage stable par position : chaque bloc garde la même allure, mais ses voisins diffèrent. */
+    static int look(BlockPos pos) {
+        long z = pos.asLong() * 0x9E3779B97F4A7C15L;
+        z = (z ^ (z >>> 31)) * 0xBF58476D1CE4E5B9L;
+        return (int) ((z ^ (z >>> 29)) & 15);
+    }
+
+    /** Variante « __rvN » de la texture si elle existe dans l'atlas, sinon la texture normale. */
+    static TextureAtlasSprite variant(String name, int n) {
+        if (n > 0) {
+            TextureAtlasSprite v = sprite(name + "__rv" + n);
+            if (!v.contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation()))
+                return v;
+        }
+        return sprite(name);
+    }
+
+    /** UV du dessus tournées de rot quarts de tour. */
+    static float[][] rotUv(float[][] uv, int rot) {
+        float[][] r = new float[uv.length][];
+        for (int i = 0; i < uv.length; i++)
+            r[i] = uv[(i + rot) % uv.length];
+        return r;
     }
 
     private record Key(BlockState state, Surface surface) {}
@@ -247,7 +281,7 @@ public class SurfaceModel implements IDynamicBakedModel {
     public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos,
         @NotNull BlockState state, @NotNull ModelData modelData)
     {
-        return ModelData.builder().with(SURFACE, computeSurface(level, pos, state)).build();
+        return ModelData.builder().with(SURFACE, computeSurface(level, pos, state).withLook(look(pos))).build();
     }
 
     //------------------------------------------------------------------------------
@@ -328,6 +362,8 @@ public class SurfaceModel implements IDynamicBakedModel {
         Quads q = new Quads();
         Direction topCull = flatFull(s) ? Direction.UP : null;
         float[][] top = topVerts(s, 0);
+        int vn = s.look() >> 2;
+        float[][] uvTop = rotUv(UV_TOP_ROT, s.look() & 3);
 
         if (block instanceof RoadBlock road) {
             if (road.style == RoadBlock.Style.GRASS) {
@@ -343,10 +379,10 @@ public class SurfaceModel implements IDynamicBakedModel {
                 }
                 q.add(Direction.DOWN, quad(Direction.DOWN, dirt, -1, BOTTOM, UV_SIDE));
             } else {
-                TextureAtlasSprite sp = sprite(road.texture);
-                TextureAtlasSprite side = sprite(road.sideTexture);
+                TextureAtlasSprite sp = variant(road.texture, vn);
+                TextureAtlasSprite side = variant(road.sideTexture, vn);
                 boolean upright = road.style == RoadBlock.Style.VANILLA;
-                q.add(topCull, quad(Direction.UP, sp, -1, top, UV_TOP_ROT));
+                q.add(topCull, quad(Direction.UP, sp, -1, top, upright ? UV_TOP_ROT : uvTop));
                 for (Direction d : SIDES) {
                     // Vanilla textures are drawn upright, cropped from their top like vanilla slabs.
                     float[][] v = sideVerts(d, s, 0);
@@ -357,9 +393,9 @@ public class SurfaceModel implements IDynamicBakedModel {
             if (s.paint() != null)
                 q.add(null, quad(Direction.UP, sprite(s.paint()), -1, topVerts(s, OVER), UV_TOP));
         } else if (block instanceof SidewalkBlock walk) {
-            TextureAtlasSprite base = sprite(walk.texture);
+            TextureAtlasSprite base = variant(walk.texture, vn);
             TextureAtlasSprite sideOverlay = sprite("kerboverlay_14");
-            q.add(topCull, quad(Direction.UP, base, -1, top, UV_TOP_ROT));
+            q.add(topCull, quad(Direction.UP, base, -1, top, uvTop));
             q.add(topCull, quad(Direction.UP, sprite("kerboverlay_" + s.kerb()), -1, topVerts(s, OVER), UV_TOP_ROT));
             for (Direction d : SIDES) {
                 q.add(d, quad(d, base, -1, sideVerts(d, s, 0), UV_SIDE));
