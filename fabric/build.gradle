@@ -1,0 +1,37 @@
+plugins {
+    id 'fabric-loom' version '1.7-SNAPSHOT'
+}
+
+// Même version et mêmes réglages que le build Forge (../gradle.properties).
+def common = new Properties()
+file('../gradle.properties').withInputStream { common.load(it) }
+version = common.mod_version
+group = common.mod_group_id
+base { archivesName = "lapapeterie_${common.mod_id}-fabric" }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${common.minecraft_version}"
+    // Noms officiels de Mojang : les mêmes que sous Forge, le code commun compile tel quel.
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
+
+// Code commun partagé avec Forge : tout sauf le paquet forge/.
+sourceSets.main {
+    java { srcDir '../src/main/java'; exclude 'co/uk/silvania/roads/forge/**' }
+    resources { srcDir '../src/main/resources'; exclude 'META-INF/mods.toml' }
+}
+
+processResources {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand version: version }
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/flenixroads.accesswidener")
+    runs.configureEach { runDir 'run' }
+}

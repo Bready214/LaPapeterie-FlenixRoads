@@ -1,34 +1,25 @@
 package co.uk.silvania.roads.network;
 
-import java.util.function.Supplier;
+import java.util.function.IntConsumer;
 
 import co.uk.silvania.roads.FlenixRoads;
 import co.uk.silvania.roads.items.HeightBlockItem;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
 
-/** Sneak + mouse wheel: changes the height (1/16 to 16/16) of the surface block held in the main hand. */
+/**
+ * Sneak + mouse wheel: changes the height (1/16 to 16/16) of the surface block held in the main hand.
+ * Un seul paquet client -> serveur (un octet : +1 ou -1) ; chaque loader fournit le transport.
+ */
 public class FRNetwork {
 
-    private static final String VERSION = "1";
+    public static final String VERSION = "1";
+    public static final ResourceLocation CHANNEL = new ResourceLocation(FlenixRoads.MODID, "main");
 
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-        new ResourceLocation(FlenixRoads.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
-
-    public static void register() {
-        CHANNEL.messageBuilder(ChangeHeight.class, 0, NetworkDirection.PLAY_TO_SERVER)
-            .encoder(ChangeHeight::encode)
-            .decoder(ChangeHeight::decode)
-            .consumerMainThread(ChangeHeight::handle)
-            .add();
-    }
+    /** Envoi du paquet ChangeHeight au serveur, branché par le loader côté client. */
+    public static IntConsumer toServer = delta -> {};
 
     /** Applies a height change to a held stack; returns the new height (0-15) or -1 if not a height item. */
     public static int applyDelta(ItemStack stack, int delta) {
@@ -39,22 +30,12 @@ public class FRNetwork {
         return h;
     }
 
-    public record ChangeHeight(int delta) {
-        void encode(FriendlyByteBuf buf) {
-            buf.writeByte(delta);
-        }
-
-        static ChangeHeight decode(FriendlyByteBuf buf) {
-            return new ChangeHeight(buf.readByte());
-        }
-
-        void handle(Supplier<NetworkEvent.Context> ctx) {
-            ServerPlayer player = ctx.get().getSender();
-            if (player == null)
-                return;
-            int h = applyDelta(player.getMainHandItem(), delta);
-            if (h >= 0)
-                player.displayClientMessage(Component.translatable("message.flenixroads.height", h + 1), true);
-        }
+    /** Réception côté serveur (thread principal). */
+    public static void handleChangeHeight(ServerPlayer player, int delta) {
+        if (player == null)
+            return;
+        int h = applyDelta(player.getMainHandItem(), delta);
+        if (h >= 0)
+            player.displayClientMessage(Component.translatable("message.flenixroads.height", h + 1), true);
     }
 }

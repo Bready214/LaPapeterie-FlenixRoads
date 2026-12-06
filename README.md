@@ -6,6 +6,7 @@
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Fabric](https://img.shields.io/badge/Fabric-0.14%2B-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
 ![Version](https://img.shields.io/badge/version-1.2.2-6C5CE7)
 
@@ -62,12 +63,19 @@ Portage 1.20.1 de FlenixRoads 0.10.0.
 
 ## 📦 Installation
 
-1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
+Le mod existe pour **Forge** et pour **Fabric**, en Minecraft 1.20.1, avec les mêmes fonctionnalités.
+
+### Forge
+1. Installez **Minecraft 1.20.1 avec Forge 47.x**.
 2. Téléchargez [`lapapeterie_flenixroads-1.2.2.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Placez le JAR dans `mods/`.
-4. Pour une partie multijoueur, installez le mod sur le serveur et les clients avec des versions compatibles.
 
-Aucune dépendance à un autre mod n’est déclarée. **Java 17** est requis pour compiler le projet.
+### Fabric
+1. Installez **Minecraft 1.20.1 avec Fabric Loader 0.14 ou plus** et [Fabric API](https://modrinth.com/mod/fabric-api).
+2. Téléchargez `lapapeterie_flenixroads-fabric-1.2.2.jar` depuis les [Releases](../../releases).
+3. Placez le JAR et Fabric API dans `mods/`.
+
+En multijoueur, installez le mod sur le serveur et sur chaque client, avec le même loader et la même version.
 
 ## 🎮 Prise en main
 
@@ -106,14 +114,13 @@ Pour repasser une texture ajoutée en 64x64 : `java tools/Upscale64.java .` (l'o
 Prérequis : **JDK 17**.
 
 ```bash
-# Windows
-./gradlew.bat build
-
-# Linux / macOS
-./gradlew build
+./gradlew build             # Forge  → build/libs/lapapeterie_flenixroads-1.2.2.jar
+./gradlew -p fabric build   # Fabric → fabric/build/libs/lapapeterie_flenixroads-fabric-1.2.2.jar
 ```
 
-Le JAR est généré dans `build/libs/`.
+Sous Windows, utilisez `./gradlew.bat`.
+
+Le code commun et les ressources sont dans `src/main/`. Seules les entrées propres au loader diffèrent : le paquet `co.uk.silvania.roads.forge` pour Forge, et le sous-projet `fabric/` pour Fabric.
 
 ## 🧩 La suite La Papeterie
 

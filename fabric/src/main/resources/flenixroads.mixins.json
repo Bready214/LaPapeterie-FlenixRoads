@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "co.uk.silvania.roads.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["MouseHandlerMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

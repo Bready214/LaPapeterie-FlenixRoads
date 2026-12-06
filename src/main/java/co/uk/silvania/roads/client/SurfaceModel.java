@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
@@ -39,11 +38,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.ChunkRenderTypeSet;
-import net.minecraftforge.client.RenderTypeHelper;
-import net.minecraftforge.client.model.IDynamicBakedModel;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.data.ModelProperty;
 
 /**
  * Replaces RoadBlockRenderingHandler, NonRoadBlockRenderingHandler, GrassKerbRenderingHandler,
@@ -53,9 +47,7 @@ import net.minecraftforge.client.model.data.ModelProperty;
  * (smooth slopes), the paint block above a road is drawn on that surface, and sidewalks / grass kerbs
  * get the 45-tile connected kerb overlay.
  */
-public class SurfaceModel implements IDynamicBakedModel {
-
-    public static final ModelProperty<Surface> SURFACE = new ModelProperty<>();
+public class SurfaceModel implements BakedModel {
 
     /** Corner heights of the top (relative to the block's base), paint texture above, kerb overlay index. */
     /** look : 0..15, variante de texture (look & 7 : 0..7, si le pack Qualité « Réaliste » en fournit). */
@@ -277,13 +269,6 @@ public class SurfaceModel implements IDynamicBakedModel {
         return 15;
     }
 
-    @Override
-    public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos,
-        @NotNull BlockState state, @NotNull ModelData modelData)
-    {
-        return ModelData.builder().with(SURFACE, computeSurface(level, pos, state).withLook(look(pos))).build();
-    }
-
     //------------------------------------------------------------------------------
     //   Quad building
     //------------------------------------------------------------------------------
@@ -428,27 +413,24 @@ public class SurfaceModel implements IDynamicBakedModel {
     //   BakedModel
     //------------------------------------------------------------------------------
 
-    @Override
-    public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-        @NotNull RandomSource rand, @NotNull ModelData data, @Nullable RenderType renderType)
-    {
+    /** Surface of the block at pos in the world (slopes, paint, kerb, texture variant). */
+    public static Surface worldSurface(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        return computeSurface(level, pos, state).withLook(look(pos));
+    }
+
+    /** Quads for one face (side == null: unculled quads) of a block with the given surface; cached. */
+    public List<BakedQuad> quads(@Nullable BlockState state, @Nullable Direction side, @Nullable Surface s) {
         if (state == null)
             return Collections.emptyList();
-        Surface s = data.get(SURFACE);
-        if (s == null)
-            s = Surface.flat(HeightBlock.height(state));
-        Surface surface = s;
+        Surface surface = s != null ? s : Surface.flat(HeightBlock.height(state));
         Quads q = CACHE.computeIfAbsent(new Key(state, surface), k -> build(block, surface));
         return side == null ? q.general : q.culled[side.get3DDataValue()];
     }
 
-    static final ChunkRenderTypeSet CUTOUT = ChunkRenderTypeSet.of(RenderType.cutoutMipped());
-
+    /** Without world data (vanilla path): flat top at the block's own height. */
     @Override
-    public @NotNull ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand,
-        @NotNull ModelData data)
-    {
-        return CUTOUT;
+    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
+        return quads(state, side, null);
     }
 
     @Override
@@ -602,9 +584,10 @@ public class SurfaceModel implements IDynamicBakedModel {
             return ItemOverrides.EMPTY;
         }
 
-        @Override
+        // Forge : surcharge IForgeBakedModel (même résultat que RenderTypeHelper pour du cutout) ; ignoré sous Fabric.
+        @SuppressWarnings("unused")
         public List<RenderType> getRenderTypes(ItemStack stack, boolean fabulous) {
-            return List.of(RenderTypeHelper.getEntityRenderType(RenderType.cutout(), fabulous));
+            return List.of(net.minecraft.client.renderer.Sheets.cutoutBlockSheet());
         }
     }
 }

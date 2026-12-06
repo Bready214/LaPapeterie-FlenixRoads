@@ -11,11 +11,12 @@ import co.uk.silvania.roads.blocks.PaintBlock;
 import co.uk.silvania.roads.blocks.RoadBlock;
 import co.uk.silvania.roads.blocks.SidewalkBlock;
 import co.uk.silvania.roads.blocks.VanillaSurfaces;
-import co.uk.silvania.roads.network.FRNetwork;
-import co.uk.silvania.roads.client.ClientSetup;
 import co.uk.silvania.roads.items.HeightBlockItem;
 import co.uk.silvania.roads.items.PaintBlockItem;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
@@ -27,43 +28,44 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
 
-@Mod(FlenixRoads.MODID)
+/** Contenu commun à Forge et Fabric ; chaque loader fournit son {@link Registrar}. */
 public class FlenixRoads {
 
     public static final String MODID = "flenixroads";
 
-    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MODID);
-    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
-    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    /** Enregistrement propre au loader (DeferredRegister sous Forge, registre direct sous Fabric). */
+    public interface Registrar {
+        <T, R extends T> Supplier<R> register(ResourceKey<? extends Registry<T>> registry, String name, Supplier<R> factory);
+
+        CreativeModeTab.Builder tabBuilder();
+    }
+
+    static Registrar R;
+
+    static <T, R extends T> Supplier<R> reg(ResourceKey<? extends Registry<T>> registry, String name, Supplier<R> factory) {
+        return R.register(registry, name, factory);
+    }
 
     /** Road surfaces (paint can be placed on these). */
-    public static final Map<String, RegistryObject<RoadBlock>> ROADS = new LinkedHashMap<>();
-    public static final Map<String, RegistryObject<SidewalkBlock>> SIDEWALKS = new LinkedHashMap<>();
-    public static final List<RegistryObject<Block>> STREET_BLOCKS = new ArrayList<>();
-    public static final Map<String, RegistryObject<PaintBlock>> PAINTS = new LinkedHashMap<>();
+    public static final Map<String, Supplier<RoadBlock>> ROADS = new LinkedHashMap<>();
+    public static final Map<String, Supplier<SidewalkBlock>> SIDEWALKS = new LinkedHashMap<>();
+    public static final List<Supplier<Block>> STREET_BLOCKS = new ArrayList<>();
+    public static final Map<String, Supplier<PaintBlock>> PAINTS = new LinkedHashMap<>();
     /** Minecraft blocks as road surfaces (see VanillaSurfaces). */
-    public static final Map<String, RegistryObject<RoadBlock>> MC_SURFACES = new LinkedHashMap<>();
-    public static RegistryObject<GrassKerbBlock> SIDEWALK_GRASS;
+    public static final Map<String, Supplier<RoadBlock>> MC_SURFACES = new LinkedHashMap<>();
+    public static Supplier<GrassKerbBlock> SIDEWALK_GRASS;
 
-    public static RegistryObject<Item> PNEUMATIC_DRILL, TARMAC_CUTTER, IMPACT_WRENCH, TARMAC_FRAGMENTS;
+    public static Supplier<Item> PNEUMATIC_DRILL, TARMAC_CUTTER, IMPACT_WRENCH, TARMAC_FRAGMENTS;
 
     static BlockBehaviour.Properties stone() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5f, 6f)
             .requiresCorrectToolForDrops().sound(SoundType.STONE);
     }
 
-    static <B extends Block> RegistryObject<B> block(String name, Supplier<B> sup, boolean heightItem) {
-        RegistryObject<B> ro = BLOCKS.register(name, sup);
-        ITEMS.register(name, () -> heightItem ? new HeightBlockItem(ro.get(), new Item.Properties())
+    static <B extends Block> Supplier<B> block(String name, Supplier<B> sup, boolean heightItem) {
+        Supplier<B> ro = reg(Registries.BLOCK, name, sup);
+        reg(Registries.ITEM, name, () -> heightItem ? new HeightBlockItem(ro.get(), new Item.Properties())
             : new BlockItem(ro.get(), new Item.Properties()));
         return ro;
     }
@@ -90,7 +92,7 @@ public class FlenixRoads {
         String bottom = f.length > 4 ? mcTexture(id, f[4], top) : top;
         String name = "mc_" + id;
         MC_SURFACES.put(name, block(name, () -> {
-            Block src = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id));
+            Block src = BuiltInRegistries.BLOCK.get(new ResourceLocation(id));
             if (src == null || src == Blocks.AIR)
                 throw new IllegalStateException("Unknown vanilla block " + id);
             return new RoadBlock(BlockBehaviour.Properties.copy(src), RoadBlock.Style.VANILLA, top, side, bottom, false,
@@ -99,14 +101,17 @@ public class FlenixRoads {
     }
 
     static void paint(String name, PaintBlock.Kind kind, String texture) {
-        RegistryObject<PaintBlock> ro = BLOCKS.register(name, () -> new PaintBlock(
+        Supplier<PaintBlock> ro = reg(Registries.BLOCK, name, () -> new PaintBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.2f).noCollission()
                 .noOcclusion().sound(SoundType.STONE), kind, texture));
-        ITEMS.register(name, () -> new PaintBlockItem(ro.get(), new Item.Properties()));
+        reg(Registries.ITEM, name, () -> new PaintBlockItem(ro.get(), new Item.Properties()));
         PAINTS.put(name, ro);
     }
 
-    static {
+    public static Supplier<CreativeModeTab> TAB_ROADS, TAB_MC, TAB_PAINTS, TAB_SIDEWALKS, TAB_TOOLS;
+
+    public static void init(Registrar registrar) {
+        R = registrar;
         // --- Roads (FRBlocks.roadBlocks) ---
         road("road_block_base1", "roadblockbase1", true);
         road("road_block_concrete", "roadblockconcrete", false);
@@ -149,7 +154,7 @@ public class FlenixRoads {
             SIDEWALKS.put(tex, block(tex, () -> new SidewalkBlock(stone(), tex), true));
         }
         for (int i = 0; i < 16; i++)
-            STREET_BLOCKS.add(block("street_block_" + i, () -> new Block(stone()), false));
+                STREET_BLOCKS.add(block("street_block_" + i, () -> new Block(stone()), false));
 
         // --- Paints ---
         paint("line_block1", PaintBlock.Kind.LINE, "lineblock1");
@@ -165,65 +170,56 @@ public class FlenixRoads {
             paint("icon_letters_" + s, PaintBlock.Kind.ICON, "iconletters" + s);
 
         // --- Tools (FRItems) ---
-        PNEUMATIC_DRILL = ITEMS.register("pneumatic_drill", () -> new Item(new Item.Properties().stacksTo(1)));
-        TARMAC_CUTTER = ITEMS.register("tarmac_cutter", () -> new Item(new Item.Properties().stacksTo(1)));
-        IMPACT_WRENCH = ITEMS.register("impact_wrench", () -> new Item(new Item.Properties().stacksTo(1)));
-        TARMAC_FRAGMENTS = ITEMS.register("tarmac_fragments", () -> new Item(new Item.Properties()));
+        PNEUMATIC_DRILL = reg(Registries.ITEM, "pneumatic_drill", () -> new Item(new Item.Properties().stacksTo(1)));
+        TARMAC_CUTTER = reg(Registries.ITEM, "tarmac_cutter", () -> new Item(new Item.Properties().stacksTo(1)));
+        IMPACT_WRENCH = reg(Registries.ITEM, "impact_wrench", () -> new Item(new Item.Properties().stacksTo(1)));
+        TARMAC_FRAGMENTS = reg(Registries.ITEM, "tarmac_fragments", () -> new Item(new Item.Properties()));
+
+        TAB_ROADS = reg(Registries.CREATIVE_MODE_TAB, "roads", () -> R.tabBuilder()
+            .title(Component.translatable("itemGroup.flenixroads.roads"))
+            .icon(() -> HeightBlockItem.stackFor(ROADS.get("road_block_base1").get(), 11))
+            .displayItems((p, out) -> ROADS.values().forEach(r -> heights(out, r.get())))
+            .build());
+
+        TAB_MC = reg(Registries.CREATIVE_MODE_TAB, "minecraft", () -> R.tabBuilder()
+            .title(Component.translatable("itemGroup.flenixroads.minecraft"))
+            .icon(() -> HeightBlockItem.stackFor(MC_SURFACES.get("mc_stone_bricks").get(), 7))
+            .displayItems((p, out) -> MC_SURFACES.values().forEach(r -> out.accept(HeightBlockItem.stackFor(r.get(), 15))))
+            .build());
+
+        TAB_PAINTS = reg(Registries.CREATIVE_MODE_TAB, "paints", () -> R.tabBuilder()
+            .title(Component.translatable("itemGroup.flenixroads.paints"))
+            .icon(() -> PaintBlockItem.stackFor(PAINTS.get("line_block1").get(), 0))
+            .displayItems((p, out) -> PAINTS.values().forEach(r -> {
+                for (int base : r.get().kind.creativeMetas())
+                    out.accept(PaintBlockItem.stackFor(r.get(), base));
+            }))
+            .build());
+
+        TAB_SIDEWALKS = reg(Registries.CREATIVE_MODE_TAB, "sidewalks", () -> R.tabBuilder()
+            .title(Component.translatable("itemGroup.flenixroads.sidewalks"))
+            .icon(() -> HeightBlockItem.stackFor(SIDEWALKS.get("sidewalk1").get(), 15))
+            .displayItems((p, out) -> {
+                heights(out, SIDEWALK_GRASS.get());
+                SIDEWALKS.values().forEach(r -> heights(out, r.get()));
+                STREET_BLOCKS.forEach(r -> out.accept(r.get()));
+            })
+            .build());
+
+        TAB_TOOLS = reg(Registries.CREATIVE_MODE_TAB, "tools", () -> R.tabBuilder()
+            .title(Component.translatable("itemGroup.flenixroads.tools"))
+            .icon(() -> new ItemStack(PNEUMATIC_DRILL.get()))
+            .displayItems((p, out) -> {
+                out.accept(PNEUMATIC_DRILL.get());
+                out.accept(TARMAC_CUTTER.get());
+                out.accept(IMPACT_WRENCH.get());
+                out.accept(TARMAC_FRAGMENTS.get());
+            })
+            .build());
     }
 
     static void heights(CreativeModeTab.Output out, Block b) {
         for (int h = 0; h < 16; h++)
             out.accept(HeightBlockItem.stackFor(b, h));
-    }
-
-    public static final RegistryObject<CreativeModeTab> TAB_ROADS = TABS.register("roads", () -> CreativeModeTab.builder()
-        .title(Component.translatable("itemGroup.flenixroads.roads"))
-        .icon(() -> HeightBlockItem.stackFor(ROADS.get("road_block_base1").get(), 11))
-        .displayItems((p, out) -> ROADS.values().forEach(r -> heights(out, r.get())))
-        .build());
-
-    public static final RegistryObject<CreativeModeTab> TAB_MC = TABS.register("minecraft", () -> CreativeModeTab.builder()
-        .title(Component.translatable("itemGroup.flenixroads.minecraft"))
-        .icon(() -> HeightBlockItem.stackFor(MC_SURFACES.get("mc_stone_bricks").get(), 7))
-        .displayItems((p, out) -> MC_SURFACES.values().forEach(r -> out.accept(HeightBlockItem.stackFor(r.get(), 15))))
-        .build());
-
-    public static final RegistryObject<CreativeModeTab> TAB_PAINTS = TABS.register("paints", () -> CreativeModeTab.builder()
-        .title(Component.translatable("itemGroup.flenixroads.paints"))
-        .icon(() -> PaintBlockItem.stackFor(PAINTS.get("line_block1").get(), 0))
-        .displayItems((p, out) -> PAINTS.values().forEach(r -> {
-            for (int base : r.get().kind.creativeMetas())
-                out.accept(PaintBlockItem.stackFor(r.get(), base));
-        }))
-        .build());
-
-    public static final RegistryObject<CreativeModeTab> TAB_SIDEWALKS = TABS.register("sidewalks", () -> CreativeModeTab.builder()
-        .title(Component.translatable("itemGroup.flenixroads.sidewalks"))
-        .icon(() -> HeightBlockItem.stackFor(SIDEWALKS.get("sidewalk1").get(), 15))
-        .displayItems((p, out) -> {
-            heights(out, SIDEWALK_GRASS.get());
-            SIDEWALKS.values().forEach(r -> heights(out, r.get()));
-            STREET_BLOCKS.forEach(r -> out.accept(r.get()));
-        })
-        .build());
-
-    public static final RegistryObject<CreativeModeTab> TAB_TOOLS = TABS.register("tools", () -> CreativeModeTab.builder()
-        .title(Component.translatable("itemGroup.flenixroads.tools"))
-        .icon(() -> new ItemStack(PNEUMATIC_DRILL.get()))
-        .displayItems((p, out) -> {
-            out.accept(PNEUMATIC_DRILL.get());
-            out.accept(TARMAC_CUTTER.get());
-            out.accept(IMPACT_WRENCH.get());
-            out.accept(TARMAC_FRAGMENTS.get());
-        })
-        .build());
-
-    public FlenixRoads() {
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        BLOCKS.register(bus);
-        ITEMS.register(bus);
-        TABS.register(bus);
-        FRNetwork.register();
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientSetup.init(bus));
     }
 }

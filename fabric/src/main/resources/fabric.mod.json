@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "flenixroads",
+  "version": "${version}",
+  "name": "La Papeterie - FlenixRoads",
+  "description": "Portage 1.20.1 de FlenixRoads 0.10.0 : routes à hauteur variable avec pentes lissées, peintures au sol, trottoirs et bordures.",
+  "authors": ["Flenix (original)", "Bready (port 1.20.1)"],
+  "contact": { "issues": "https://github.com/Bready214/LaPapeterie-FlenixRoads/issues" },
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["co.uk.silvania.roads.fabric.FlenixRoadsFabric"],
+    "client": ["co.uk.silvania.roads.fabric.FlenixRoadsFabricClient"]
+  },
+  "mixins": ["flenixroads.mixins.json"],
+  "accessWidener": "flenixroads.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.14",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  }
+}
