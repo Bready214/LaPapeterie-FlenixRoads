@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.1.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.2.2-6C5CE7)
 
 Portage 1.20.1 de FlenixRoads 0.10.0.
 
@@ -30,20 +30,40 @@ Portage 1.20.1 de FlenixRoads 0.10.0.
 
 ## ✨ Fonctionnalités
 
-- Blocs de route à **hauteur réglable**, du niveau 1/16 au bloc plein.
-- Pentes lissées entre les blocs de route voisins compatibles.
-- Plusieurs revêtements et surfaces : asphalte, pierre, herbe, terre, gravier et sable.
-- **182 blocs Minecraft** utilisables comme surfaces (pierres, deepslate, briques, bois, cuivre, quartz, béton, terre cuite, laine…) dans l’onglet « Blocs Minecraft ».
-- **Accroupi + molette** avec un bloc en main : hauteur de 1/16 à 16/16.
-- Les blocs recouverts par un autre bloc ne forment plus de pente (plus de double texture).
-- Trottoirs, bordures et raccords visuels.
-- Peintures et marquages au sol qui se posent sur les routes et en suivent la surface.
-- Variantes créatives disponibles dans les onglets du mod.
+### 🛣️ Routes
+- 14 revêtements : enrobés (base, clair, fin, foncé, pâle), bétons (2 teintes), enrobés colorés (rouge, bleu, blanc, jaune, vert), boue et boue séchée.
+- Routes en surfaces naturelles : pierre, herbe, terre, gravier et sable.
+- **Hauteur réglable** de 1/16 au bloc plein (16 niveaux), chaque hauteur disponible dans l’onglet créatif.
+- **Accroupi + molette** avec un bloc en main : change sa hauteur (affichée dans la barre d’action).
+- Pentes lissées automatiquement entre blocs voisins de hauteurs différentes, y compris à côté de blocs pleins non moddés (pas de vue à travers).
+- Pas de pente sous un bloc recouvert (pas de double texture).
+
+### 🧱 Blocs Minecraft comme surfaces
+- **182 blocs Minecraft** à hauteur réglable (pierres, deepslate, briques, bois, cuivre, quartz, béton, terre cuite, laine…) dans l’onglet « Blocs Minecraft ».
+
+### 🚶 Trottoirs et bordures
+- 4 trottoirs et une bordure herbeuse, à hauteur réglable, avec raccords visuels.
+- 16 blocs de rue décoratifs.
+
+### 🎨 Peintures et marquages
+- Lignes simples (4), lignes doubles (2), pictogrammes, grand marquage, lettres et chiffres au sol.
+- Les marquages suivent la surface et la pente de la route et disparaissent avec leur support.
+
+### 🧰 Outils
+- Coupe-tarmac et clé à choc pour retirer ou ajouter un niveau d’enrobé (voir [Outils](#-outils)).
+- Fragments de tarmac, marteau-piqueur.
+
+### 🖼️ Textures
+- 6 niveaux de qualité (16x16 à 512x512) avec La Papeterie - Qualité ; 64x64 par défaut.
+- Mode **Réaliste** redessiné de zéro : plusieurs variantes par revêtement tirées au hasard par bloc, qui se raccordent sans couture.
+
+### 🗂️ Interface
+- 5 onglets créatifs : Routes, Blocs Minecraft, Peintures, Trottoirs, Outils.
 
 ## 📦 Installation
 
 1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
-2. Téléchargez [`lapapeterie_flenixroads-1.1.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
+2. Téléchargez [`lapapeterie_flenixroads-1.2.2.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Placez le JAR dans `mods/`.
 4. Pour une partie multijoueur, installez le mod sur le serveur et les clients avec des versions compatibles.
 
@@ -116,6 +136,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
 | [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
 | [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
+| [La Papeterie - Temps](https://github.com/Yahiito/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
