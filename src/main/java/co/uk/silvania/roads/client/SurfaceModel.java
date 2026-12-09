@@ -67,9 +67,40 @@ public class SurfaceModel implements BakedModel {
 
     /** Tirage stable par position : chaque bloc garde la même allure, mais ses voisins diffèrent. */
     static int look(BlockPos pos) {
-        long z = pos.asLong() * 0x9E3779B97F4A7C15L;
+        int single = (int) (mix(pos.asLong()) & 15);
+        // Motif d'usure sur 5x5 blocs (fissures, faïençage, rapiéçage) : grille fixe du monde, ~30 % des carrés.
+        int cx = Math.floorDiv(pos.getX(), PATCH), cz = Math.floorDiv(pos.getZ(), PATCH);
+        long h = mix(((long) cx << 32) ^ (cz & 0xFFFFFFFFL) ^ 0x5DEECE66DL);
+        int patch = 0;
+        if ((h & 1023) < 307)
+            patch = 1 + (int) ((h >>> 10) % PATTERNS) * PATCH * PATCH
+                + Math.floorMod(pos.getX(), PATCH) * PATCH + Math.floorMod(pos.getZ(), PATCH);
+        return single | patch << 4;
+    }
+
+    static final int PATCH = 5, PATTERNS = 4;
+
+    static long mix(long z) {
+        z *= 0x9E3779B97F4A7C15L;
         z = (z ^ (z >>> 31)) * 0xBF58476D1CE4E5B9L;
-        return (int) ((z ^ (z >>> 29)) & 15);
+        return z ^ (z >>> 29);
+    }
+
+    /** Variante d'un seul bloc dans 25 % des cas (rv1..4), sinon la texture normale. */
+    static int singleVariant(int look) {
+        int l = look & 15;
+        return l >= 12 ? l - 11 : 0;
+    }
+
+    /** Tuile du motif 5x5 (crackP_X_Z), ou null. */
+    @Nullable
+    static String patchTile(int look) {
+        int p = look >>> 4;
+        if (p == 0)
+            return null;
+        p--;
+        int t = p % (PATCH * PATCH);
+        return "crack" + p / (PATCH * PATCH) + "_" + t / PATCH + "_" + t % PATCH;
     }
 
     /** Variante « __rvN » de la texture si elle existe dans l'atlas, sinon la texture normale. */
@@ -354,7 +385,7 @@ public class SurfaceModel implements BakedModel {
         Direction topCull = flatFull(s) ? Direction.UP : null;
         float[][] top = topVerts(s, 0);
         // Pas de rotation : les variantes partagent leurs bords et se raccordent seulement dans le même sens.
-        int vn = s.look() & 7;
+        int vn = singleVariant(s.look());
         float[][] uvTop = UV_TOP_ROT;
 
         if (block instanceof RoadBlock road) {
@@ -381,6 +412,9 @@ public class SurfaceModel implements BakedModel {
                     q.add(sideCull(d, s), quad(d, side, -1, v, upright ? uprightCropped(v) : UV_SIDE));
                 }
                 q.add(Direction.DOWN, quad(Direction.DOWN, sprite(road.bottomTexture), -1, BOTTOM, UV_SIDE));
+                String tile = upright ? null : patchTile(s.look());
+                if (tile != null)
+                    q.add(topCull, quad(Direction.UP, sprite(tile), -1, topVerts(s, OVER / 2), UV_TOP));
             }
             if (s.paint() != null)
                 q.add(null, quad(Direction.UP, sprite(s.paint()), -1, topVerts(s, OVER), UV_TOP));
