@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:tuff" },
+  "result": "flenixroads:mc_tuff",
+  "count": 1
+}

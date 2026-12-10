@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:deepslate" },
+  "result": "flenixroads:mc_deepslate",
+  "count": 1
+}

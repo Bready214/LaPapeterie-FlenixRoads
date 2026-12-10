@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:smooth_basalt" },
+  "result": "flenixroads:mc_smooth_basalt",
+  "count": 1
+}

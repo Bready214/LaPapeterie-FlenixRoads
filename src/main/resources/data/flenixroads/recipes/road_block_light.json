@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["###", "#X#", "###"],
+  "key": { "#": { "item": "flenixroads:road_block_base1" }, "X": { "item": "minecraft:light_gray_dye" } },
+  "result": { "item": "flenixroads:road_block_light", "count": 8 }
+}

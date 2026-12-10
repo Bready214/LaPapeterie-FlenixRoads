@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [ { "item": "flenixroads:sidewalk1" }, { "item": "minecraft:grass_block" } ],
+  "result": { "item": "flenixroads:sidewalk_grass", "count": 1 }
+}

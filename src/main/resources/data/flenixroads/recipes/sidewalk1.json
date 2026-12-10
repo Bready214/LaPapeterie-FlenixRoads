@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:smooth_stone" },
+  "result": "flenixroads:sidewalk1",
+  "count": 1
+}

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:exposed_copper" },
+  "result": "flenixroads:mc_exposed_copper",
+  "count": 1
+}

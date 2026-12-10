@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:dirt" },
+  "result": "flenixroads:road_block_dirt",
+  "count": 1
+}

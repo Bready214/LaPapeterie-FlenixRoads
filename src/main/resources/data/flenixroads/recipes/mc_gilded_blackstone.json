@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:gilded_blackstone" },
+  "result": "flenixroads:mc_gilded_blackstone",
+  "count": 1
+}

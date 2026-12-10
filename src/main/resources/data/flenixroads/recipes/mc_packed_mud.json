@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:packed_mud" },
+  "result": "flenixroads:mc_packed_mud",
+  "count": 1
+}

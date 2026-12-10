@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:bamboo_planks" },
+  "result": "flenixroads:mc_bamboo_planks",
+  "count": 1
+}

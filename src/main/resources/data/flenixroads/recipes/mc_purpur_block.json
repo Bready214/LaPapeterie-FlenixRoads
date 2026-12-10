@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:purpur_block" },
+  "result": "flenixroads:mc_purpur_block",
+  "count": 1
+}

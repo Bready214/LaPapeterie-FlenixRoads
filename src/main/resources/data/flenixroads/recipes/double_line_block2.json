@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:white_dye" },
+  "result": "flenixroads:double_line_block2",
+  "count": 4
+}

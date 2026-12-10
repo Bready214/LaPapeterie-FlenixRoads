@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:netherrack" },
+  "result": "flenixroads:mc_netherrack",
+  "count": 1
+}

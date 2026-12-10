@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:green_concrete_powder" },
+  "result": "flenixroads:mc_green_concrete_powder",
+  "count": 1
+}

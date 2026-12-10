@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:bamboo_mosaic" },
+  "result": "flenixroads:mc_bamboo_mosaic",
+  "count": 1
+}

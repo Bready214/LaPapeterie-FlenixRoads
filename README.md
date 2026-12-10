@@ -8,7 +8,7 @@
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Fabric](https://img.shields.io/badge/Fabric-0.14%2B-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.2.2-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.2.4-6C5CE7)
 
 Portage 1.20.1 de FlenixRoads 0.10.0.
 

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:basalt" },
+  "result": "flenixroads:mc_basalt",
+  "count": 1
+}

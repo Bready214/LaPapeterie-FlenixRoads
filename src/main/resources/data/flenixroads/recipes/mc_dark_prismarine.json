@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:dark_prismarine" },
+  "result": "flenixroads:mc_dark_prismarine",
+  "count": 1
+}

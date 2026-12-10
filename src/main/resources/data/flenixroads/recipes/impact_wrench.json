@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["II ", "IR ", "  I"],
+  "key": { "I": { "item": "minecraft:iron_ingot" }, "R": { "item": "minecraft:redstone" } },
+  "result": { "item": "flenixroads:impact_wrench", "count": 1 }
+}

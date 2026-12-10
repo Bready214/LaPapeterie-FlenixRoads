@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["###", "#X#", "###"],
+  "key": { "#": { "item": "minecraft:dirt" }, "X": { "item": "minecraft:mud" } },
+  "result": { "item": "flenixroads:road_block_muddy", "count": 8 }
+}

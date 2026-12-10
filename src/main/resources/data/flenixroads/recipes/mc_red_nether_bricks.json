@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:red_nether_bricks" },
+  "result": "flenixroads:mc_red_nether_bricks",
+  "count": 1
+}

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:crimson_planks" },
+  "result": "flenixroads:mc_crimson_planks",
+  "count": 1
+}

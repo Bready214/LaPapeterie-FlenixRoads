@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:dark_oak_planks" },
+  "result": "flenixroads:mc_dark_oak_planks",
+  "count": 1
+}

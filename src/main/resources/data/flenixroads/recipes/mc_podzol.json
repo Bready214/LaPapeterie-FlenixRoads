@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:podzol" },
+  "result": "flenixroads:mc_podzol",
+  "count": 1
+}

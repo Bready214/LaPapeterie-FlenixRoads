@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:cut_red_sandstone" },
+  "result": "flenixroads:mc_cut_red_sandstone",
+  "count": 1
+}

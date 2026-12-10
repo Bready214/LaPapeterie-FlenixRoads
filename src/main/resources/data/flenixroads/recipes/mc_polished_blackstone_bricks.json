@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:polished_blackstone_bricks" },
+  "result": "flenixroads:mc_polished_blackstone_bricks",
+  "count": 1
+}

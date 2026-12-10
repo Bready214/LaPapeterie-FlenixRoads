@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:andesite" },
+  "result": "flenixroads:mc_andesite",
+  "count": 1
+}

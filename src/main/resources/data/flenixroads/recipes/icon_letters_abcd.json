@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:white_dye" },
+  "result": "flenixroads:icon_letters_abcd",
+  "count": 4
+}

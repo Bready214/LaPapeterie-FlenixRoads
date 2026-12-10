@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:quartz_pillar" },
+  "result": "flenixroads:mc_quartz_pillar",
+  "count": 1
+}

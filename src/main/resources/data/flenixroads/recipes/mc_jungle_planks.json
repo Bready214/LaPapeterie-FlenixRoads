@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:jungle_planks" },
+  "result": "flenixroads:mc_jungle_planks",
+  "count": 1
+}

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:orange_wool" },
+  "result": "flenixroads:mc_orange_wool",
+  "count": 1
+}

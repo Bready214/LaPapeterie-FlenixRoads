@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:mossy_cobblestone" },
+  "result": "flenixroads:mc_mossy_cobblestone",
+  "count": 1
+}

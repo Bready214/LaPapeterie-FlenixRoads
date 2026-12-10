@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:packed_ice" },
+  "result": "flenixroads:mc_packed_ice",
+  "count": 1
+}

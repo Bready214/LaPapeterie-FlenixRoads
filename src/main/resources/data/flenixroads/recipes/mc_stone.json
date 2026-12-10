@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:stone" },
+  "result": "flenixroads:mc_stone",
+  "count": 1
+}

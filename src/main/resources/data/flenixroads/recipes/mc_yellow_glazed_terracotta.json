@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:yellow_glazed_terracotta" },
+  "result": "flenixroads:mc_yellow_glazed_terracotta",
+  "count": 1
+}

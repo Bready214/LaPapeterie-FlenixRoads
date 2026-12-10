@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["###", "#X#", "###"],
+  "key": { "#": { "item": "minecraft:smooth_stone" }, "X": { "item": "minecraft:gravel" } },
+  "result": { "item": "flenixroads:road_block_concrete", "count": 8 }
+}

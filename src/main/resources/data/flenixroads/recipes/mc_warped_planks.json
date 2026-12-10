@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:warped_planks" },
+  "result": "flenixroads:mc_warped_planks",
+  "count": 1
+}

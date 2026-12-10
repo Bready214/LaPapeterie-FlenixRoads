@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:coarse_dirt" },
+  "result": "flenixroads:mc_coarse_dirt",
+  "count": 1
+}

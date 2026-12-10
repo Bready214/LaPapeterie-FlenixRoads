@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:mycelium" },
+  "result": "flenixroads:mc_mycelium",
+  "count": 1
+}

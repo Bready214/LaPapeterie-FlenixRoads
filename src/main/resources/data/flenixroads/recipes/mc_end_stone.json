@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "minecraft:end_stone" },
+  "result": "flenixroads:mc_end_stone",
+  "count": 1
+}
